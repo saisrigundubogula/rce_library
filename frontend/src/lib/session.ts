@@ -1,43 +1,59 @@
-// Session boundary: whatever the auth (httpOnly cookie or Clerk), the frontend's one
-// duty here is wiping the react-query cache so one account's data never renders for the next.
+// Session cache owner: every sign-in/sign-out flows through here so no other
+// account's react-query cache can leak into the next one.
+
+import { useQuery } from "@tanstack/react-query";
+import { ApiError, apiGet, apiPost } from "./api";
 import { queryClient } from "./queryClient";
-import { apiPost, setAuthTokenGetter } from "./api";
-import type { TokenGetter } from "./api";
+import type { User } from "./types";
 
-export type SignOutHandler = (redirectTo: string) => Promise<unknown>;
+export const ME_KEY = ["me"] as const;
 
-let customSignOut: SignOutHandler | null = null;
-
-// Token sign-in (Clerk) registers getToken + signOut once from a child inside the provider
-// so every api* call sends a Bearer token and bare endSession() signs out via the provider.
-export function configureAuthSession(
-  config: { getToken: TokenGetter; signOut: SignOutHandler } | null,
-): void {
-  setAuthTokenGetter(config ? config.getToken : null);
-  customSignOut = config ? config.signOut : null;
+export function useMe() {
+  return useQuery({
+    queryKey: ME_KEY,
+    queryFn: async (): Promise<User | null> => {
+      try {
+        return (await apiGet<User | null>("/auth/me")) ?? null;
+      } catch (err) {
+        if (err instanceof ApiError && err.status === 401) return null;
+        throw err;
+      }
+    },
+    retry: false,
+    staleTime: 5 * 60 * 1000,
+  });
 }
 
-// Call after every successful login/signup, or whenever the active Clerk session changes.
-export function beginSession(): void {
-  queryClient.clear();
+export async function beginSession(user: User): Promise<void> {
+  queryClient.setQueryData(ME_KEY, user);
+  await queryClient.invalidateQueries();
 }
 
-// Call from every sign-out control; clears cached account data before leaving the session.
-export async function endSession(redirectTo: string = "/login"): Promise<void> {
-  if (customSignOut) {
-    // Clear before and after so the auth provider owns navigation without leaking cached data.
-    queryClient.clear();
-    try {
-      await customSignOut(redirectTo);
-    } finally {
-      queryClient.clear();
-    }
-    return;
-  }
+export async function login(identifier: string, password: string): Promise<User> {
+  const res = await apiPost<{ user: User }>("/auth/login", { identifier, password });
+  await beginSession(res.user);
+  return res.user;
+}
+
+export async function register(input: {
+  full_name: string;
+  student_id: string;
+  email: string;
+  department: string;
+  year_of_study: string;
+  password: string;
+}): Promise<User> {
+  const res = await apiPost<{ user: User }>("/auth/register", input);
+  await beginSession(res.user);
+  return res.user;
+}
+
+export async function endSession(redirect: string): Promise<void> {
   try {
     await apiPost("/auth/logout");
   } finally {
+    // Wipe every cached query before the next identity renders — then hard-navigate.
     queryClient.clear();
-    window.location.assign(redirectTo);
+    window.location.assign(redirect);
   }
 }

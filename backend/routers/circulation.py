@@ -1,0 +1,236 @@
+"""The genuine borrowing workflow: requests → librarian approval → loans → returns.
+
+Inventory moves only here, on the server, behind guarded atomic updates — a request
+can never decrement stock below zero and students can never touch anyone else's data.
+"""
+
+from datetime import timedelta
+
+from fastapi import APIRouter, Depends, HTTPException, Query
+from pymongo import ReturnDocument
+
+from lib.dates import as_utc
+from lib.db import db
+from lib.security import require_admin, require_user
+from models.models import (
+    BorrowRequest,
+    BorrowRequestCreate,
+    BorrowTransaction,
+    Notification,
+    RejectBody,
+    StudentRow,
+    new_id,
+    utcnow,
+)
+
+router = APIRouter()
+
+LOAN_DAYS = 14
+MAX_ACTIVE_LOANS = 3
+
+
+def _req(doc: dict) -> BorrowRequest:
+    return BorrowRequest(**{k: v for k, v in doc.items() if k != "_id"})
+
+
+def _txn(doc: dict) -> BorrowTransaction:
+    return BorrowTransaction(**{k: v for k, v in doc.items() if k != "_id"})
+
+
+async def _notify(student_user_id: str, title: str, body: str, kind: str = "info") -> None:
+    await db.notifications.insert_one(
+        Notification(student_user_id=student_user_id, title=title, body=body, kind=kind).model_dump()
+    )
+
+
+# --- student endpoints ------------------------------------------------------
+
+@router.post("/borrow-requests", response_model=BorrowRequest, status_code=201)
+async def create_request(body: BorrowRequestCreate, user: dict = Depends(require_user)):
+    book = await db.books.find_one({"id": body.book_id})
+    if not book:
+        raise HTTPException(status_code=404, detail="Book not found")
+    if book["available_copies"] <= 0:
+        raise HTTPException(status_code=409, detail="This book has no available copies right now")
+
+    if await db.borrow_requests.find_one(
+        {"book_id": body.book_id, "student_user_id": user["id"], "status": "pending"}
+    ):
+        raise HTTPException(status_code=409, detail="You already have a pending request for this book")
+    if await db.borrow_transactions.find_one(
+        {"book_id": body.book_id, "student_user_id": user["id"], "status": "active"}
+    ):
+        raise HTTPException(status_code=409, detail="You have already borrowed this book — record the return first")
+    active_count = await db.borrow_transactions.count_documents(
+        {"student_user_id": user["id"], "status": "active"}
+    )
+    if active_count >= MAX_ACTIVE_LOANS:
+        raise HTTPException(
+            status_code=409, detail=f"Borrowing limit reached ({MAX_ACTIVE_LOANS} books at a time)"
+        )
+
+    req = BorrowRequest(
+        book_id=book["id"],
+        book_title=book["title"],
+        book_code=book.get("book_code", ""),
+        student_user_id=user["id"],
+        student_ref=user["student_id"],
+        student_name=user["full_name"],
+        note=(body.note or "").strip() or None,
+    )
+    await db.borrow_requests.insert_one(req.model_dump())
+    return req
+
+
+@router.get("/my/requests", response_model=list[BorrowRequest])
+async def my_requests(user: dict = Depends(require_user)):
+    docs = await db.borrow_requests.find({"student_user_id": user["id"]}).sort("created_at", -1).to_list(200)
+    return [_req(d) for d in docs]
+
+
+@router.get("/my/transactions", response_model=list[BorrowTransaction])
+async def my_transactions(user: dict = Depends(require_user)):
+    docs = await db.borrow_transactions.find({"student_user_id": user["id"]}).sort("borrow_date", -1).to_list(200)
+    return [_txn(d) for d in docs]
+
+
+@router.get("/my/notifications", response_model=list[Notification])
+async def my_notifications(user: dict = Depends(require_user)):
+    docs = await db.notifications.find({"student_user_id": user["id"]}).sort("created_at", -1).to_list(100)
+    return [Notification(**{k: v for k, v in d.items() if k != "_id"}) for d in docs]
+
+
+@router.post("/my/notifications/read-all")
+async def read_all_notifications(user: dict = Depends(require_user)):
+    await db.notifications.update_many({"student_user_id": user["id"]}, {"$set": {"is_read": True}})
+    return {"ok": True}
+
+
+# --- librarian endpoints ----------------------------------------------------
+
+@router.get("/borrow-requests", response_model=list[BorrowRequest])
+async def all_requests(status: str = Query(default="all", pattern="^(all|pending|approved|rejected)$"), admin: dict = Depends(require_admin)):
+    query = {} if status == "all" else {"status": status}
+    docs = await db.borrow_requests.find(query).sort("created_at", -1).to_list(300)
+    return [_req(d) for d in docs]
+
+
+@router.post("/borrow-requests/{request_id}/approve", response_model=BorrowTransaction)
+async def approve_request(request_id: str, admin: dict = Depends(require_admin)):
+    req_doc = await db.borrow_requests.find_one({"id": request_id})
+    if not req_doc:
+        raise HTTPException(status_code=404, detail="Request not found")
+    if req_doc["status"] != "pending":
+        raise HTTPException(status_code=409, detail="This request was already decided")
+
+    # Guarded decrement: only fires when a copy is truly available → no negative inventory.
+    updated_book = await db.books.find_one_and_update(
+        {"id": req_doc["book_id"], "available_copies": {"$gt": 0}},
+        {"$inc": {"available_copies": -1, "times_borrowed": 1}},
+        return_document=ReturnDocument.AFTER,
+    )
+    if not updated_book:
+        raise HTTPException(status_code=409, detail="No available copies left for this book")
+
+    txn = BorrowTransaction(
+        book_id=req_doc["book_id"],
+        book_title=req_doc["book_title"],
+        book_code=req_doc.get("book_code", ""),
+        student_user_id=req_doc["student_user_id"],
+        student_ref=req_doc["student_ref"],
+        student_name=req_doc["student_name"],
+        due_date=utcnow() + timedelta(days=LOAN_DAYS),
+    )
+    await db.borrow_transactions.insert_one(txn.model_dump())
+    await db.borrow_requests.update_one(
+        {"id": request_id}, {"$set": {"status": "approved", "decided_at": utcnow()}}
+    )
+    await _notify(
+        req_doc["student_user_id"],
+        "Request approved",
+        f"'{req_doc['book_title']}' is approved for borrowing. Due in {LOAN_DAYS} days — collect it from the circulation desk.",
+        "success",
+    )
+    return txn
+
+
+@router.post("/borrow-requests/{request_id}/reject", response_model=BorrowRequest)
+async def reject_request(request_id: str, body: RejectBody, admin: dict = Depends(require_admin)):
+    req_doc = await db.borrow_requests.find_one({"id": request_id})
+    if not req_doc:
+        raise HTTPException(status_code=404, detail="Request not found")
+    if req_doc["status"] != "pending":
+        raise HTTPException(status_code=409, detail="This request was already decided")
+    await db.borrow_requests.update_one(
+        {"id": request_id},
+        {"$set": {"status": "rejected", "decided_at": utcnow(), "rejection_reason": body.reason or "Not approved this time"}},
+    )
+    await _notify(
+        req_doc["student_user_id"],
+        "Request declined",
+        f"Your request for '{req_doc['book_title']}' was declined. {body.reason}".strip(),
+        "warning",
+    )
+    doc = await db.borrow_requests.find_one({"id": request_id})
+    return _req(doc)
+
+
+@router.get("/transactions", response_model=list[BorrowTransaction])
+async def all_transactions(
+    status: str = Query(default="all", pattern="^(all|active|returned)$"),
+    limit: int = Query(default=50, ge=1, le=300),
+    admin: dict = Depends(require_admin),
+):
+    query = {} if status == "all" else {"status": status}
+    docs = await db.borrow_transactions.find(query).sort("borrow_date", -1).to_list(limit)
+    return [_txn(d) for d in docs]
+
+
+@router.post("/transactions/{txn_id}/return", response_model=BorrowTransaction)
+async def record_return(txn_id: str, admin: dict = Depends(require_admin)):
+    txn_doc = await db.borrow_transactions.find_one({"id": txn_id})
+    if not txn_doc:
+        raise HTTPException(status_code=404, detail="Transaction not found")
+    if txn_doc["status"] == "returned":
+        raise HTTPException(status_code=409, detail="This book was already returned")
+
+    returned = utcnow()
+    await db.borrow_transactions.update_one(
+        {"id": txn_id, "status": "active"},
+        {"$set": {"status": "returned", "return_date": returned}},
+    )
+    # Guarded increment: available copies can never exceed total copies
+    # ($expr is required for a field-to-field comparison).
+    await db.books.update_one(
+        {"id": txn_doc["book_id"], "$expr": {"$lt": ["$available_copies", "$total_copies"]}},
+        {"$inc": {"available_copies": 1}},
+    )
+    await _notify(
+        txn_doc["student_user_id"],
+        "Return recorded",
+        f"'{txn_doc['book_title']}' was returned. Thank you!",
+        "success",
+    )
+    doc = await db.borrow_transactions.find_one({"id": txn_id})
+    return _txn(doc)
+
+
+@router.get("/students", response_model=list[StudentRow])
+async def list_students(admin: dict = Depends(require_admin)):
+    docs = await db.users.find({"role": "student"}).sort("created_at", -1).to_list(500)
+    rows: list[StudentRow] = []
+    for d in docs:
+        active = await db.borrow_transactions.count_documents({"student_user_id": d["id"], "status": "active"})
+        rows.append(
+            StudentRow(
+                id=d["id"],
+                full_name=d["full_name"],
+                student_id=d["student_id"],
+                email=d["email"],
+                department=d["department"],
+                year_of_study=d["year_of_study"],
+                active_borrows=active,
+                created_at=d.get("created_at") or utcnow(),
+            )
+        )
+    return rows

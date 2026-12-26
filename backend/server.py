@@ -17,6 +17,7 @@ load_dotenv(ROOT_DIR / '.env')
 
 # MongoDB connection
 from lib.db import client, db, ensure_indexes
+from routers import assistant, auth, books, categories, circulation, feedback, stats
 
 
 # Startup runs before the yield, shutdown after it. Add your own setup/teardown here.
@@ -62,6 +63,15 @@ async def create_status_check(input: StatusCheckCreate):
 async def get_status_checks():
     status_checks = await db.status_checks.find().to_list(1000)
     return [StatusCheck(**status_check) for status_check in status_checks]
+
+# Mount feature routers (each module exposes its own APIRouter under /api)
+api_router.include_router(auth.router)
+api_router.include_router(books.router)
+api_router.include_router(categories.router)
+api_router.include_router(circulation.router)
+api_router.include_router(stats.router)
+api_router.include_router(feedback.router)
+api_router.include_router(assistant.router)
 
 # Include the router in the main app
 app.include_router(api_router)

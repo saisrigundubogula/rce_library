@@ -55,3 +55,59 @@ export const apiPut = <T>(path: string, body?: JsonBody) => request<T>("PUT", pa
 export const apiPatch = <T>(path: string, body?: JsonBody) =>
   request<T>("PATCH", path, body ?? null);
 export const apiDelete = <T>(path: string) => request<T>("DELETE", path);
+
+// Human-readable message from an ApiError's FastAPI body ({"detail": "..." | [...]}).
+export function apiErrorMessage(err: unknown): string {
+  if (err instanceof ApiError) {
+    const body = err.body as { detail?: unknown } | null;
+    if (typeof body?.detail === "string") return body.detail;
+    if (Array.isArray(body?.detail)) return "Please check the highlighted fields and try again.";
+    return `Request failed (${err.status})`;
+  }
+  if (err instanceof Error) return err.message;
+  return "Something went wrong. Please try again.";
+}
+
+// Server-sent-events reader for the streaming AI assistant (relative /api path).
+export async function apiStream(
+  path: string,
+  body: unknown,
+  handlers: { onDelta?: (text: string) => void; onDone?: (payload: { session_id: string }) => void; onError?: (message: string) => void },
+): Promise<void> {
+  const res = await fetch(`${BASE}${path}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  if (!res.ok || !res.body) {
+    const errBody = await res.json().catch(() => null);
+    const detail = (errBody as { detail?: string } | null)?.detail;
+    handlers.onError?.(detail || `The assistant is unavailable right now (${res.status}).`);
+    return;
+  }
+  const reader = res.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = "";
+  try {
+    for (;;) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, { stream: true });
+      const events = buffer.split("\n\n");
+      buffer = events.pop() ?? "";
+      for (const evt of events) {
+        if (!evt.startsWith("data: ")) continue;
+        try {
+          const msg = JSON.parse(evt.slice(6)) as { delta?: string; done?: boolean; error?: string; session_id?: string };
+          if (msg.delta) handlers.onDelta?.(msg.delta);
+          if (msg.error) handlers.onError?.(msg.error);
+          if (msg.done) handlers.onDone?.({ session_id: msg.session_id ?? "" });
+        } catch {
+          // ignore a malformed frame; the next chunk re-syncs on the delimiter
+        }
+      }
+    }
+  } catch {
+    handlers.onError?.("The connection to the assistant was interrupted. Please try again.");
+  }
+}

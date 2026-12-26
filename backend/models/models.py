@@ -1,0 +1,277 @@
+"""Pydantic v2 models for the RCE Digital Library.
+
+Every response model here is mirrored by a hand-written TS interface in
+frontend/src/lib/types.ts — keep the two in sync in the same edit.
+"""
+
+import uuid
+from datetime import datetime, timezone
+from typing import Optional
+
+from pydantic import BaseModel, EmailStr, Field, model_validator
+
+
+def new_id() -> str:
+    return str(uuid.uuid4())
+
+
+def utcnow() -> datetime:
+    return datetime.now(timezone.utc)
+
+
+class DocModel(BaseModel):
+    """Normalises the naive datetimes motor returns: store/get UTC, serialise with offset."""
+
+    @model_validator(mode="after")
+    def _aware_datetimes(self):
+        for name in type(self).model_fields:
+            value = getattr(self, name)
+            if isinstance(value, datetime) and value.tzinfo is None:
+                setattr(self, name, value.replace(tzinfo=timezone.utc))
+        return self
+
+
+# --- users / auth -----------------------------------------------------------
+
+class UserPublic(DocModel):
+    id: str = Field(default_factory=new_id)
+    full_name: str
+    student_id: str
+    email: str
+    department: str
+    year_of_study: str
+    role: str = "student"
+    created_at: datetime = Field(default_factory=utcnow)
+
+
+class RegisterRequest(BaseModel):
+    full_name: str = Field(min_length=2, max_length=120)
+    student_id: str = Field(min_length=3, max_length=24)
+    email: EmailStr
+    department: str = Field(min_length=2, max_length=80)
+    year_of_study: str = Field(min_length=1, max_length=20)
+    password: str = Field(min_length=6, max_length=128)
+
+
+class LoginRequest(BaseModel):
+    identifier: str = Field(min_length=3, max_length=200)  # college email or student ID
+    password: str = Field(min_length=1, max_length=128)
+
+
+class AuthResponse(DocModel):
+    user: UserPublic
+
+
+# --- categories / books -----------------------------------------------------
+
+class CategoryInfo(DocModel):
+    slug: str
+    name: str
+    description: str = ""
+    color: str = "#38BDF8"
+    book_count: int = 0
+    total_copies: int = 0
+
+
+class Book(DocModel):
+    id: str = Field(default_factory=new_id)
+    book_code: str = ""
+    isbn: str = ""
+    title: str
+    author: str
+    publisher: str = ""
+    edition: str = ""
+    publication_year: Optional[int] = None
+    category: str
+    category_name: str = ""
+    description: str = ""
+    cover_path: Optional[str] = None
+    total_copies: int = 1
+    available_copies: int = 1
+    shelf_number: str = ""
+    rack_number: str = ""
+    floor: str = ""
+    featured: bool = False
+    times_borrowed: int = 0
+    created_at: datetime = Field(default_factory=utcnow)
+
+
+class BookCreate(BaseModel):
+    isbn: str = Field(default="", max_length=32)
+    title: str = Field(min_length=2, max_length=250)
+    author: str = Field(min_length=2, max_length=160)
+    publisher: str = Field(default="", max_length=160)
+    edition: str = Field(default="", max_length=40)
+    publication_year: Optional[int] = Field(default=None, ge=1500, le=2100)
+    category: str = Field(min_length=2, max_length=60)
+    description: str = Field(default="", max_length=4000)
+    total_copies: int = Field(default=1, ge=1, le=999)
+    shelf_number: str = Field(default="", max_length=20)
+    rack_number: str = Field(default="", max_length=20)
+    floor: str = Field(default="", max_length=40)
+    featured: bool = False
+
+
+class BookUpdate(BaseModel):
+    isbn: Optional[str] = Field(default=None, max_length=32)
+    title: Optional[str] = Field(default=None, min_length=2, max_length=250)
+    author: Optional[str] = Field(default=None, min_length=2, max_length=160)
+    publisher: Optional[str] = Field(default=None, max_length=160)
+    edition: Optional[str] = Field(default=None, max_length=40)
+    publication_year: Optional[int] = Field(default=None, ge=1500, le=2100)
+    category: Optional[str] = Field(default=None, min_length=2, max_length=60)
+    description: Optional[str] = Field(default=None, max_length=4000)
+    total_copies: Optional[int] = Field(default=None, ge=1, le=999)
+    available_copies: Optional[int] = Field(default=None, ge=0, le=999)
+    shelf_number: Optional[str] = Field(default=None, max_length=20)
+    rack_number: Optional[str] = Field(default=None, max_length=20)
+    floor: Optional[str] = Field(default=None, max_length=40)
+    featured: Optional[bool] = None
+
+
+class BookListResponse(DocModel):
+    items: list[Book]
+    total: int
+    page: int
+    limit: int
+
+
+# --- borrowing --------------------------------------------------------------
+
+class BorrowRequestCreate(BaseModel):
+    book_id: str
+    note: Optional[str] = Field(default=None, max_length=500)
+
+
+class BorrowRequest(DocModel):
+    id: str = Field(default_factory=new_id)
+    book_id: str
+    book_title: str
+    book_code: str = ""
+    student_user_id: str
+    student_ref: str
+    student_name: str
+    status: str = "pending"  # pending | approved | rejected
+    note: Optional[str] = None
+    rejection_reason: Optional[str] = None
+    created_at: datetime = Field(default_factory=utcnow)
+    decided_at: Optional[datetime] = None
+
+
+class RejectBody(BaseModel):
+    reason: str = Field(default="", max_length=300)
+
+
+class BorrowTransaction(DocModel):
+    id: str = Field(default_factory=new_id)
+    book_id: str
+    book_title: str
+    book_code: str = ""
+    student_user_id: str
+    student_ref: str
+    student_name: str
+    borrow_date: datetime = Field(default_factory=utcnow)
+    due_date: datetime
+    return_date: Optional[datetime] = None
+    status: str = "active"  # active | returned
+
+
+class Notification(DocModel):
+    id: str = Field(default_factory=new_id)
+    student_user_id: str
+    title: str
+    body: str = ""
+    kind: str = "info"  # info | success | warning
+    is_read: bool = False
+    created_at: datetime = Field(default_factory=utcnow)
+
+
+class StudentRow(DocModel):
+    id: str
+    full_name: str
+    student_id: str
+    email: str
+    department: str
+    year_of_study: str
+    active_borrows: int = 0
+    created_at: datetime
+
+
+# --- stats ------------------------------------------------------------------
+
+class TrendPoint(DocModel):
+    month: str
+    borrowed: int
+    returned: int
+
+
+class CategorySlice(DocModel):
+    category: str
+    name: str
+    titles: int
+    copies: int
+
+
+class LibraryStats(DocModel):
+    total_titles: int
+    total_copies: int
+    available_copies: int
+    borrowed_copies: int
+    registered_students: int
+    average_rating: float = 0.0
+    feedback_count: int = 0
+    popular_categories: list[CategoryInfo]
+
+
+class AdminStats(DocModel):
+    total_titles: int
+    total_copies: int
+    available_copies: int
+    borrowed_copies: int
+    registered_students: int
+    pending_requests: int
+    overdue_count: int
+    active_loans: int
+    average_rating: float
+    trend: list[TrendPoint]
+    category_distribution: list[CategorySlice]
+
+
+# --- feedback ---------------------------------------------------------------
+
+class FeedbackCreate(BaseModel):
+    rating: int = Field(ge=1, le=5)
+    category: str = Field(min_length=2, max_length=40)
+    message: str = Field(min_length=5, max_length=2000)
+    book_suggestion: Optional[str] = Field(default=None, max_length=300)
+    name: Optional[str] = Field(default=None, max_length=120)
+    email: Optional[EmailStr] = None
+
+
+class Feedback(DocModel):
+    id: str = Field(default_factory=new_id)
+    rating: int
+    category: str
+    message: str
+    book_suggestion: Optional[str] = None
+    name: Optional[str] = None
+    email: Optional[str] = None
+    student_ref: Optional[str] = None
+    created_at: datetime = Field(default_factory=utcnow)
+
+
+class FeedbackList(DocModel):
+    items: list[Feedback]
+    average_rating: float
+    total: int
+
+
+# --- AI assistant -----------------------------------------------------------
+
+class ChatRequest(BaseModel):
+    message: str = Field(min_length=1, max_length=2000)
+    session_id: Optional[str] = None
+
+
+class ChatSuggestions(BaseModel):
+    suggestions: list[str]

@@ -1,0 +1,216 @@
+{
+  "project_name": "RCE Digital Library",
+  "archetype": "Academic Prestige & High-Tech Knowledge Sanctuary (Archetype 5 Luxury + Archetype 4 Swiss Precision)",
+  "theme": "dark_and_light_hybrid_luxury",
+  "default_mode": "dark",
+  "typography": {
+    "font_heading": "'Lora Variable', serif",
+    "font_sans": "'Plus Jakarta Sans Variable', sans-serif",
+    "font_mono": "'JetBrains Mono Variable', monospace",
+    "css_import": "@import \"@fontsource-variable/lora\";\n@import \"@fontsource-variable/plus-jakarta-sans\";\n@import \"@fontsource-variable/jetbrains-mono\";",
+    "scale_px": {
+      "display": 56,
+      "h1": 44,
+      "h2": 32,
+      "h3": 22,
+      "body": 16,
+      "caption": 14
+    },
+    "rules": {
+      "display_heading": "font-serif tracking-tight font-semibold leading-[1.15]",
+      "section_heading": "font-serif tracking-tight font-medium text-foreground",
+      "labels_overlines": "font-sans uppercase text-xs font-semibold tracking-[0.18em] text-amber-400/90 dark:text-amber-400/90",
+      "body_copy": "font-sans text-base leading-relaxed text-muted-foreground",
+      "meta_stats": "font-mono text-sm tracking-tight"
+    }
+  },
+  "colors": {
+    "palette_name": "Midnight Academy & Warm Bronze Gold",
+    "surfaces": [
+      {
+        "name": "page_dark",
+        "kind": "solid",
+        "bg": "#0B1120",
+        "on_bg": "#F8FAFC",
+        "on_bg_muted": "#94A3B8",
+        "roles": {
+          "link": "#38BDF8",
+          "error": "#F87171",
+          "success": "#34D399",
+          "accent_gold": "#F59E0B"
+        }
+      },
+      {
+        "name": "panel_dark",
+        "kind": "solid",
+        "bg": "#111C35",
+        "on_bg": "#F8FAFC",
+        "on_bg_muted": "#94A3B8",
+        "roles": {
+          "border": "#1E293B",
+          "accent_badge": "#1E3A8A"
+        }
+      },
+      {
+        "name": "card_elevated",
+        "kind": "solid",
+        "bg": "#162342",
+        "on_bg": "#FFFFFF",
+        "on_bg_muted": "#A5B4FC",
+        "roles": {
+          "highlight": "#D97706"
+        }
+      },
+      {
+        "name": "hero_banner",
+        "kind": "image",
+        "contrast_against": "#080D1A",
+        "guarantee": "scrim: linear-gradient(180deg, rgba(11,17,32,0.92) 0%, rgba(11,17,32,0.85) 60%, rgba(11,17,32,0.98) 100%)",
+        "on_bg": "#FFFFFF",
+        "on_bg_muted": "#CBD5E1",
+        "roles": {
+          "link": "#60A5FA",
+          "badge_bg": "rgba(217,119,6,0.18)",
+          "badge_text": "#FDE68A"
+        }
+      },
+      {
+        "name": "glass_header",
+        "kind": "glass",
+        "contrast_against": "#0B1120",
+        "guarantee": "backdrop-blur-xl bg-[#0B1120]/85 border-b border-amber-500/15 shadow-sm",
+        "on_bg": "#F8FAFC",
+        "on_bg_muted": "#94A3B8"
+      },
+      {
+        "name": "assistant_drawer",
+        "kind": "solid",
+        "bg": "#0D1527",
+        "on_bg": "#F8FAFC",
+        "on_bg_muted": "#94A3B8",
+        "roles": {
+          "bot_bubble": "#1E2A4A",
+          "user_bubble": "#1E3A8A"
+        }
+      }
+    ],
+    "accent": "#D97706",
+    "on_accent": "#FFFFFF",
+    "secondary_accent": "#0D9488",
+    "on_secondary_accent": "#FFFFFF"
+  },
+  "entry_surfaces": {
+    "/": "Hero with academic atmospheric backdrop, live metrics ribbon, quick catalogue search bento, and student access highlights",
+    "/discover": "Full-scale smart book discovery with multi-faceted engineering filters, active shelf locator, and live copy counts",
+    "/book/:id": "Editorial book showcase with physical location diagram (floor/rack/shelf), borrowing request modal, and citation generator",
+    "/student/login": "Branded split student auth — RCE library legacy and guidelines left panel, secure credential form right",
+    "/student/register": "Branded split student registration — departmental ID verification left, structured onboarding form right",
+    "/student/dashboard": "High-density student command center: active loans countdown, renewal actions, pending requests timeline, fine tracker",
+    "/admin": "Admin command center: circulation telemetry, live book stock CRUD, request approval queue, return logger, student directory",
+    "/feedback": "University experience survey with star rating, departmental tagging, and community suggestion showcase"
+  },
+  "image_urls": {
+    "hero_atmosphere": {
+      "url": "https://images.unsplash.com/photo-1564910443496-5fd2d76b47fa?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA1OTV8MHwxfHNlYXJjaHwxfHxtb2Rlcm4lMjB1bml2ZXJzaXR5JTIwbGlicmFyeSUyMGFyY2hpdGVjdHVyZSUyMGJvb2tzJTIwaW50ZXJpb3J8ZW58MHx8fHwxNzk4MjY0ODM2fDA&ixlib=rb-4.1.0&q=85",
+      "description": "Grand modern academic library atrium with tall geometric light and wooden book stacks",
+      "category": "hero_background"
+    },
+    "library_study_hub": {
+      "url": "https://images.unsplash.com/photo-1683319598210-d70486f2f996?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA1OTV8MHwxfHNlYXJjaHwzfHxtb2Rlcm4lMjB1bml2ZXJzaXR5JTIwbGlicmFyeSUyMGFyY2hpdGVjdHVyZSUyMGJvb2tzJTIwaW50ZXJpb3J8ZW58MHx8fHwxNzk4MjY0ODM2fDA&ixlib=rb-4.1.0&q=85",
+      "description": "Round interactive study and digital catalog consultation desk inside university library",
+      "category": "about_section_and_features"
+    },
+    "student_focused": {
+      "url": "https://images.unsplash.com/photo-1741699427768-fbb97fc21425?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjAxODF8MHwxfHNlYXJjaHw0fHxzdHVkZW50JTIwc3R1ZHlpbmclMjBsaWJyYXJ5JTIwYm9va3MlMjBsYXB0b3B8ZW58MHx8fHwxNzk4MjY0ODM2fDA&ixlib=rb-4.1.0&q=85",
+      "description": "Engineering student researching with digital tablet and reference volumes in quiet study wing",
+      "category": "student_portal_and_cta"
+    },
+    "book_covers": [
+      {
+        "id": "book-1",
+        "title": "Artificial Intelligence: A Modern Approach",
+        "author": "Stuart Russell & Peter Norvig",
+        "category": "Computer Science",
+        "cover_url": "https://images.unsplash.com/photo-1620712943543-bcc4688e7485?crop=entropy&cs=srgb&fm=jpg&q=85&w=600",
+        "isbn": "978-0134610993"
+      },
+      {
+        "id": "book-2",
+        "title": "Data Structures and Algorithm Analysis in C++",
+        "author": "Mark Allen Weiss",
+        "category": "Computer Science",
+        "cover_url": "https://images.unsplash.com/photo-1515879218367-8466d910aaa4?crop=entropy&cs=srgb&fm=jpg&q=85&w=600",
+        "isbn": "978-0132847377"
+      },
+      {
+        "id": "book-3",
+        "title": "Higher Engineering Mathematics",
+        "author": "Dr. B.S. Grewal",
+        "category": "Mathematics",
+        "cover_url": "https://images.unsplash.com/photo-1509228468518-180dd4864904?crop=entropy&cs=srgb&fm=jpg&q=85&w=600",
+        "isbn": "978-8174091955"
+      },
+      {
+        "id": "book-4",
+        "title": "Microelectronic Circuits: Theory and Applications",
+        "author": "Adel S. Sedra & Kenneth C. Smith",
+        "category": "Electronics",
+        "cover_url": "https://images.unsplash.com/photo-1518770660439-4636190af475?crop=entropy&cs=srgb&fm=jpg&q=85&w=600",
+        "isbn": "978-0199339136"
+      },
+      {
+        "id": "book-5",
+        "title": "Fluid Mechanics and Hydraulic Machines",
+        "author": "Dr. R.K. Bansal",
+        "category": "Mechanical",
+        "cover_url": "https://images.unsplash.com/photo-1581092160607-ee22621dd758?crop=entropy&cs=srgb&fm=jpg&q=85&w=600",
+        "isbn": "978-8131808047"
+      },
+      {
+        "id": "book-6",
+        "title": "Design of Reinforced Concrete Structures",
+        "author": "N. Krishna Raju",
+        "category": "Civil",
+        "cover_url": "https://images.unsplash.com/photo-1541888946425-d0fbb18f15f2?crop=entropy&cs=srgb&fm=jpg&q=85&w=600",
+        "isbn": "978-8123910796"
+      }
+    ]
+  },
+  "layout_and_grids": {
+    "header_spec": "Fixed top bar with z-50, backdrop-blur-xl bg-[#0B1120]/90, 1px bottom border in border-slate-800/80. Left: RCE Crest icon + 'RCE Digital Library' with college affiliation badge. Center: Desktop navigation links (Home, Discover Books, Categories, About, AI Assistant). Right: Student Login / Portal Quick Switch button + Search shortcut (Cmd+K).",
+    "hero_grid": "Split visual bento: Left 7 cols with institutional badge ('Ramachandra College of Engineering · Autonomous Central Library'), H1 display title, lead paragraph, dual CTA (Primary: 'Explore Collection' with bronze glow, Secondary: 'Student Portal' with glass stroke), and live DB stats counter pills (Total Titles, Available Copies, Active Borrowers, Digital Visits). Right 5 cols: 'Featured Academic Tome of the Week' spotlight card with 3D tilt hover, shelf location radar, and quick reservation trigger.",
+    "discovery_catalogue": "Bento Grid: Left sidebar (col-span-3) for facet filters (Category pills, Availability toggle, Floor/Shelf selector, Year of publication, Language), Main area (col-span-9) with instant search bar, sorting dropdown (Popularity, Recent additions, Title A-Z), and rich book cards with cover, author chip, available copy gauge, shelf tag (e.g. 'Rack 3B · Floor 2'), and 'Request Loan' button.",
+    "student_portal_layout": "Tabbed workspace with smooth transition: Tab 1: 'Active Loans' with due date warning indicators (Green = >5 days, Amber = 2-5 days, Red = Overdue with fine estimate in INR ₹), Tab 2: 'Borrowing Requests' with real-time status tracker (Pending, Approved, Ready for Pickup, Rejected), Tab 3: 'Loan History & Favourites', Tab 4: 'Account & Department Profile'.",
+    "admin_dashboard_layout": "Modular metric grid: 4 Top KPI cards (Total Catalog, Circulating Volumes, Pending Authorizations, Overdue Escalations), Chart Section (Recharts Circulation vs Return trends + Category Distribution Bar chart), Management Tabs (Book Inventory CRUD with modal form, Request Approval Queue with One-click Approve/Reject, Return Scanner/Logger, Registered Students list).",
+    "ai_assistant_panel": "Floating Trigger bottom-right with pulsating bronze beacon ring (`data-testid='ai-assistant-toggle'`). Opens an elevated 420px drawer with Lora serif header 'RCE Knowledge Assistant', prompt suggestion chips (e.g., 'Find VLSI Design textbooks', 'What is the fine policy for late returns?', 'Check shelf location for BS Grewal'), streaming message simulator, and direct book citation links."
+  },
+  "motion": {
+    "system": "Framer Motion (motion/react) with gentle academic weight",
+    "transitions": {
+      "card_hover": "transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s ease, border-color 0.2s ease",
+      "modal_dialog": "initial={{ opacity: 0, scale: 0.96, y: 8 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.96 }}",
+      "stagger_list": "staggerChildren: 0.06, delayChildren: 0.1",
+      "status_badge_pulse": "animate-pulse"
+    },
+    "respect_reduced_motion": "Wrap animations with `useReducedMotion()` and fallback to simple opacity fades."
+  },
+  "accessibility": {
+    "wcag_level": "WCAG 2.1 AA Compliant",
+    "contrast_ratio": "Minimum 4.8:1 across all dark slate and warm bronze elements",
+    "focus_rings": "focus-visible:ring-2 focus-visible:ring-amber-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B1120]",
+    "aria_roles": {
+      "search_input": "aria-label='Search library catalogue by title, author, ISBN or subject'",
+      "book_filter": "aria-label='Filter books by engineering department'",
+      "borrow_action": "aria-label='Submit borrowing request for book'"
+    }
+  },
+  "instructions_to_main_agent": [
+    "1. The project uses the Farm-TS template (FastAPI backend + Vite React 19 frontend). Ensure all pages are routed in `frontend/src/App.tsx` and have high-fidelity mock & live fallback data so that pages never fail on offline preview.",
+    "2. Maintain strict `data-testid` attributes on all buttons, forms, links, search bars, filter chips, and dialog triggers (e.g., `data-testid='nav-discover-link'`, `data-testid='search-catalog-input'`, `data-testid='book-card-request-btn'`, `data-testid='student-login-submit'`, `data-testid='ai-assistant-toggle'`).",
+    "3. Seed rich engineering book data: Computer Science (AI, DSA, OS, Networks), Electronics (VLSI, Microelectronics, Signals), Mechanical (Thermodynamics, Fluid Mechanics), Civil (Concrete Tech, Structural Analysis), Mathematics & Sciences, and General Knowledge / Soft Skills.",
+    "4. Add realistic physical location metadata for each book (e.g. 'Floor 2 · Wing B · Rack 04 · Shelf 3') to reinforce the real-world engineering college library utility.",
+    "5. Provide mock student credentials and seamless test toggle for instant switching between Guest, Student (ID: 22RCE0512), and Chief Librarian / Admin views.",
+    "6. Include the floating AI Chatbot ('RCE Knowledge Assistant') across all routes with interactive query suggestions, instant catalog lookup integration, and library rule explanations (e.g. 14 days borrowing period, max 3 books per student).",
+    "7. Implement full feedback submission with 5-star interactive rating, departmental dropdown, and prompt toast confirmation via Sonner."
+  ]
+}

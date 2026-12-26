@@ -1,13 +1,16 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
-@import "@fontsource-variable/geist";
+@import "@fontsource-variable/lora";
+@import "@fontsource-variable/plus-jakarta-sans";
+@import "@fontsource-variable/jetbrains-mono";
 
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
-    --font-heading: var(--font-sans);
-    --font-sans: 'Geist Variable', sans-serif;
+    --font-heading: 'Lora Variable', Georgia, serif;
+    --font-sans: 'Plus Jakarta Sans Variable', ui-sans-serif, system-ui, sans-serif;
+    --font-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
     --color-sidebar-ring: var(--sidebar-ring);
     --color-sidebar-border: var(--sidebar-border);
     --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -48,73 +51,75 @@
     --radius-4xl: calc(var(--radius) * 2.6);
 }
 
+/* Light mode — warm ivory reading-room tones (available for light theme consumers) */
 :root {
-    --background: oklch(1 0 0);
-    --foreground: oklch(0.145 0 0);
-    --card: oklch(1 0 0);
-    --card-foreground: oklch(0.145 0 0);
-    --popover: oklch(1 0 0);
-    --popover-foreground: oklch(0.145 0 0);
-    --primary: oklch(0.205 0 0);
-    --primary-foreground: oklch(0.985 0 0);
-    --secondary: oklch(0.97 0 0);
-    --secondary-foreground: oklch(0.205 0 0);
-    --muted: oklch(0.97 0 0);
-    --muted-foreground: oklch(0.556 0 0);
-    --accent: oklch(0.97 0 0);
-    --accent-foreground: oklch(0.205 0 0);
-    --destructive: oklch(0.577 0.245 27.325);
-    --border: oklch(0.922 0 0);
-    --input: oklch(0.922 0 0);
-    --ring: oklch(0.708 0 0);
-    --chart-1: oklch(0.87 0 0);
-    --chart-2: oklch(0.556 0 0);
-    --chart-3: oklch(0.439 0 0);
-    --chart-4: oklch(0.371 0 0);
-    --chart-5: oklch(0.269 0 0);
-    --radius: 0.625rem;
-    --sidebar: oklch(0.985 0 0);
-    --sidebar-foreground: oklch(0.145 0 0);
-    --sidebar-primary: oklch(0.205 0 0);
-    --sidebar-primary-foreground: oklch(0.985 0 0);
-    --sidebar-accent: oklch(0.97 0 0);
-    --sidebar-accent-foreground: oklch(0.205 0 0);
-    --sidebar-border: oklch(0.922 0 0);
-    --sidebar-ring: oklch(0.708 0 0);
+    --background: #faf7f1;
+    --foreground: #1c2433;
+    --card: #ffffff;
+    --card-foreground: #1c2433;
+    --popover: #ffffff;
+    --popover-foreground: #1c2433;
+    --primary: #b45309;
+    --primary-foreground: #fff8ed;
+    --secondary: #f0eae0;
+    --secondary-foreground: #1c2433;
+    --muted: #f1ece2;
+    --muted-foreground: #5b6472;
+    --accent: #efe8da;
+    --accent-foreground: #92400e;
+    --destructive: #dc2626;
+    --border: #e3dccc;
+    --input: #e3dccc;
+    --ring: #b45309;
+    --chart-1: #d97706;
+    --chart-2: #0284c7;
+    --chart-3: #059669;
+    --chart-4: #e11d48;
+    --chart-5: #7c3aed;
+    --radius: 0.75rem;
+    --sidebar: #f5f0e6;
+    --sidebar-foreground: #1c2433;
+    --sidebar-primary: #b45309;
+    --sidebar-primary-foreground: #fff8ed;
+    --sidebar-accent: #efe8da;
+    --sidebar-accent-foreground: #92400e;
+    --sidebar-border: #e3dccc;
+    --sidebar-ring: #b45309;
 }
 
+/* Dark mode (site default) — Midnight Academy & Warm Bronze Gold */
 .dark {
-    --background: oklch(0.145 0 0);
-    --foreground: oklch(0.985 0 0);
-    --card: oklch(0.205 0 0);
-    --card-foreground: oklch(0.985 0 0);
-    --popover: oklch(0.205 0 0);
-    --popover-foreground: oklch(0.985 0 0);
-    --primary: oklch(0.922 0 0);
-    --primary-foreground: oklch(0.205 0 0);
-    --secondary: oklch(0.269 0 0);
-    --secondary-foreground: oklch(0.985 0 0);
-    --muted: oklch(0.269 0 0);
-    --muted-foreground: oklch(0.708 0 0);
-    --accent: oklch(0.269 0 0);
-    --accent-foreground: oklch(0.985 0 0);
-    --destructive: oklch(0.704 0.191 22.216);
-    --border: oklch(1 0 0 / 10%);
-    --input: oklch(1 0 0 / 15%);
-    --ring: oklch(0.556 0 0);
-    --chart-1: oklch(0.87 0 0);
-    --chart-2: oklch(0.556 0 0);
-    --chart-3: oklch(0.439 0 0);
-    --chart-4: oklch(0.371 0 0);
-    --chart-5: oklch(0.269 0 0);
-    --sidebar: oklch(0.205 0 0);
-    --sidebar-foreground: oklch(0.985 0 0);
-    --sidebar-primary: oklch(0.488 0.243 264.376);
-    --sidebar-primary-foreground: oklch(0.985 0 0);
-    --sidebar-accent: oklch(0.269 0 0);
-    --sidebar-accent-foreground: oklch(0.985 0 0);
-    --sidebar-border: oklch(1 0 0 / 10%);
-    --sidebar-ring: oklch(0.556 0 0);
+    --background: #0b1120;
+    --foreground: #f1f5f9;
+    --card: #111c35;
+    --card-foreground: #f1f5f9;
+    --popover: #0d1527;
+    --popover-foreground: #f1f5f9;
+    --primary: #f59e0b;
+    --primary-foreground: #1c1917;
+    --secondary: #162342;
+    --secondary-foreground: #e2e8f0;
+    --muted: #141f3a;
+    --muted-foreground: #94a3b8;
+    --accent: #1e2a4a;
+    --accent-foreground: #fde68a;
+    --destructive: #f87171;
+    --border: #1e293b;
+    --input: #1e293b;
+    --ring: #f59e0b;
+    --chart-1: #f59e0b;
+    --chart-2: #38bdf8;
+    --chart-3: #34d399;
+    --chart-4: #fb7185;
+    --chart-5: #a78bfa;
+    --sidebar: #111c35;
+    --sidebar-foreground: #f1f5f9;
+    --sidebar-primary: #f59e0b;
+    --sidebar-primary-foreground: #1c1917;
+    --sidebar-accent: #1e2a4a;
+    --sidebar-accent-foreground: #fde68a;
+    --sidebar-border: #1e293b;
+    --sidebar-ring: #f59e0b;
 }
 
 @layer base {
@@ -126,5 +131,26 @@
     }
   html {
     @apply font-sans;
+    scroll-behavior: smooth;
     }
+  ::selection {
+    background-color: rgba(245, 158, 11, 0.3);
+    color: #fde68a;
+  }
+  *:focus-visible {
+    outline: none;
+  }
+}
+
+/* Bespoke motion — gentle academic weight, targeted properties only */
+@keyframes rce-fade-up {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.rce-fade-up {
+  animation: rce-fade-up 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .rce-fade-up { animation: none; }
+  .animate-pulse, .animate-ping { animation: none; }
 }
