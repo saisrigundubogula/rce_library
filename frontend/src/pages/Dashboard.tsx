@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { differenceInCalendarDays, format, parseISO } from "date-fns";
 import { AlertTriangle, BellOff, CheckCircle2, Info, MailOpen, RefreshCw } from "lucide-react";
 import { ReadingStreak } from "@/components/dashboard/ReadingStreak";
+import { DepartmentLeaderboard } from "@/components/dashboard/DepartmentLeaderboard";
 import { toast } from "sonner";
 import { apiErrorMessage, apiGet, apiPost } from "@/lib/api";
 import { useMe } from "@/lib/session";
@@ -103,6 +104,7 @@ export default function Dashboard() {
       </div>
 
       <ReadingStreak />
+      <DepartmentLeaderboard />
 
       <Tabs defaultValue="active" className="mt-8">
         <TabsList className="bg-card" data-testid="dashboard-tabs">

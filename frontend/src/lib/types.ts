@@ -108,6 +108,26 @@ export interface Achievements {
   badges: Badge[];
 }
 
+export interface DepartmentStanding {
+  rank: number;
+  department: string;
+  students: number;
+  active_readers: number;
+  books_this_month: number;
+  avg_streak: number;
+  top_streak: number;
+  is_mine: boolean;
+}
+
+export interface Leaderboard {
+  month_label: string;
+  departments: DepartmentStanding[];
+  my_department: string | null;
+  my_streak: number;
+  my_rank_in_department: number | null;
+  department_size: number;
+}
+
 export interface Notification {
   id: string;
   student_user_id: string;

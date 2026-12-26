@@ -317,3 +317,23 @@ class Achievements(DocModel):
     total_borrowed: int
     months: list[StreakMonth]
     badges: list[Badge]
+
+
+class DepartmentStanding(DocModel):
+    rank: int
+    department: str
+    students: int
+    active_readers: int  # borrowed at least once this month
+    books_this_month: int
+    avg_streak: float
+    top_streak: int
+    is_mine: bool = False
+
+
+class Leaderboard(DocModel):
+    month_label: str
+    departments: list[DepartmentStanding]
+    my_department: Optional[str] = None
+    my_streak: int = 0
+    my_rank_in_department: Optional[int] = None
+    department_size: int = 0

@@ -9,7 +9,7 @@ from fastapi import APIRouter, Depends
 from lib.dates import as_utc
 from lib.db import db
 from lib.security import require_user
-from models.models import Achievements, Badge, StreakMonth, utcnow
+from models.models import Achievements, Badge, DepartmentStanding, Leaderboard, StreakMonth, utcnow
 
 router = APIRouter()
 
@@ -83,4 +83,67 @@ async def my_achievements(user: dict = Depends(require_user)):
         total_borrowed=total,
         months=months,
         badges=badges,
+    )
+
+
+def _current_streak(months: set[str], this_month: str) -> int:
+    return _streak_ending(this_month if this_month in months else _prev_month(this_month), months)
+
+
+@router.get("/leaderboard", response_model=Leaderboard)
+async def department_leaderboard(user: dict = Depends(require_user)):
+    """Department-level aggregates only — no other student's name or record is ever returned."""
+    tz = ZoneInfo(os.environ.get("APP_TZ") or "Asia/Kolkata")
+    now_local = utcnow().astimezone(tz)
+    this_month = now_local.strftime("%Y-%m")
+
+    students = await db.users.find({"role": "student"}, {"_id": 0, "id": 1, "department": 1}).to_list(5000)
+    months_by_student: dict[str, set[str]] = {s["id"]: set() for s in students}
+    books_month: dict[str, int] = {s["id"]: 0 for s in students}
+    total_by_student: dict[str, int] = {s["id"]: 0 for s in students}
+    async for t in db.borrow_transactions.find(
+        {"student_user_id": {"$in": list(months_by_student)}}, {"_id": 0, "student_user_id": 1, "borrow_date": 1}
+    ):
+        sid, key = t["student_user_id"], _month_key(t["borrow_date"], tz)
+        months_by_student[sid].add(key)
+        total_by_student[sid] += 1
+        if key == this_month:
+            books_month[sid] += 1
+
+    streak = {sid: _current_streak(ms, this_month) for sid, ms in months_by_student.items()}
+    by_dept: dict[str, list[str]] = {}
+    for s in students:
+        by_dept.setdefault(s["department"], []).append(s["id"])
+
+    rows = []
+    for dept, ids in by_dept.items():
+        streaks = [streak[i] for i in ids]
+        rows.append(
+            {
+                "department": dept,
+                "students": len(ids),
+                "active_readers": sum(1 for i in ids if books_month[i] > 0),
+                "books_this_month": sum(books_month[i] for i in ids),
+                "avg_streak": round(sum(streaks) / len(ids), 1),
+                "top_streak": max(streaks, default=0),
+                "is_mine": dept == user.get("department"),
+            }
+        )
+    # Ranked by average streak (fair to small departments), then this month's books.
+    rows.sort(key=lambda r: (-r["avg_streak"], -r["books_this_month"], r["department"]))
+    departments = [DepartmentStanding(rank=i + 1, **r) for i, r in enumerate(rows)]
+
+    my_rank = None
+    dept_ids = by_dept.get(user.get("department", ""), [])
+    if user.get("role") == "student" and user["id"] in dept_ids:
+        ordered = sorted(dept_ids, key=lambda i: (-streak[i], -total_by_student[i]))
+        my_rank = ordered.index(user["id"]) + 1
+
+    return Leaderboard(
+        month_label=now_local.strftime("%B %Y"),
+        departments=departments,
+        my_department=user.get("department") if user.get("role") == "student" else None,
+        my_streak=streak.get(user["id"], 0),
+        my_rank_in_department=my_rank,
+        department_size=len(dept_ids),
     )

@@ -111,6 +111,15 @@ notifications. Never drops anything.
   streak). Rendered by components/dashboard/ReadingStreak.tsx on the student dashboard.
 - Demo student Ananya: 6-month streak, 5/6 badges (Scholar 21/25 in progress).
 
+## Department leaderboard
+- GET /api/leaderboard (any signed-in user): per-department aggregates ONLY — students, active readers
+  this month, books this month, average current streak, top streak. Ranked by avg streak, then books
+  this month. The caller additionally gets their own rank within their department. No other student's
+  name/id/email is ever returned (privacy-checked). Rendered by
+  components/dashboard/DepartmentLeaderboard.tsx below the streak section.
+- seed.py `seed_leaderboard_students()` adds 9 demo students (demo: true, password Student@123) across
+  6 departments with RETURNED-only history (inventory untouched); idempotent.
+
 ## Known pending items
 - User's own Supabase keys not provided → app runs on MongoDB; migration kit documented.
 - User's own Gemini key not yet saved → assistant runs on the platform universal key until

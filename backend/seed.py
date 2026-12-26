@@ -330,6 +330,59 @@ async def seed_feedback() -> None:
     print(f"feedback: seeded {len(FEEDBACK)} submissions")
 
 
+LEADERBOARD_STUDENTS = [
+    # (name, student_id, email, department, year, months-ago pattern of borrow counts [this month, -1, -2, ...])
+    ("Sai Kiran Reddy", "22RCE0218", "saikiran.reddy@rce.edu.in", "Computer Science & Engineering", "3rd Year", [2, 3, 2, 1]),
+    ("Divya Lakshmi", "23RCE0634", "divya.lakshmi@rce.edu.in", "Information Technology", "2nd Year", [1, 2, 2, 1, 1, 2]),
+    ("Harish Varma", "21RCE0122", "harish.varma@rce.edu.in", "Mechanical Engineering", "4th Year", [0, 2, 1, 1]),
+    ("Keerthi Priya", "22RCE0477", "keerthi.priya@rce.edu.in", "Electronics & Communication", "3rd Year", [1, 1, 2]),
+    ("Naveen Kumar", "23RCE0311", "naveen.kumar@rce.edu.in", "Civil Engineering", "2nd Year", [1, 1]),
+    ("Swathi Durga", "21RCE0590", "swathi.durga@rce.edu.in", "Electrical & Electronics", "4th Year", [2, 1, 1, 1, 0, 1]),
+    ("Manoj Teja", "24RCE0102", "manoj.teja@rce.edu.in", "Mechanical Engineering", "1st Year", [1, 0, 1]),
+    ("Lavanya Sri", "22RCE0745", "lavanya.sri@rce.edu.in", "Civil Engineering", "3rd Year", [1, 2, 1, 1]),
+    ("Pavan Kalyan", "23RCE0158", "pavan.kalyan@rce.edu.in", "Information Technology", "2nd Year", [0, 1, 1]),
+]
+
+
+async def seed_leaderboard_students() -> None:
+    """Demo students across departments with RETURNED history only (inventory untouched)."""
+    books = await db.books.find({}, {"_id": 0, "id": 1, "title": 1, "book_code": 1}).sort("title", 1).to_list(100)
+    if not books:
+        return
+    now = utcnow()
+    added = 0
+    for idx, (name, sid, email, dept, year, pattern) in enumerate(LEADERBOARD_STUDENTS):
+        await db.users.update_one(
+            {"email": email},
+            {"$setOnInsert": {"id": new_id(), "full_name": name, "student_id": sid, "email": email, "department": dept,
+                              "year_of_study": year, "role": "student", "demo": True,
+                              "password_hash": hash_password("Student@123"), "created_at": now - timedelta(days=200)}},
+            upsert=True,
+        )
+        user = await db.users.find_one({"email": email})
+        if await db.borrow_transactions.count_documents({"student_user_id": user["id"]}):
+            continue
+        txns, n = [], 0
+        for months_ago, count in enumerate(pattern):
+            for c in range(count):
+                if months_ago == 0:
+                    borrow = now - timedelta(hours=3 + c)  # this month, safely in the past
+                    returned = borrow + timedelta(hours=1)
+                else:
+                    borrow = now - timedelta(days=30 * months_ago + 3 * c + idx % 5)
+                    returned = borrow + timedelta(days=5 + c)
+                b = books[(idx * 7 + n) % len(books)]
+                n += 1
+                txns.append({"id": new_id(), "book_id": b["id"], "book_title": b["title"], "book_code": b.get("book_code", ""),
+                             "student_user_id": user["id"], "student_ref": sid, "student_name": name,
+                             "borrow_date": borrow, "due_date": borrow + timedelta(days=14), "return_date": returned,
+                             "status": "returned", "renewed": False, "renewal_status": None})
+        if txns:
+            await db.borrow_transactions.insert_many(txns)
+            added += 1
+    print(f"leaderboard: ensured {len(LEADERBOARD_STUDENTS)} demo students across departments ({added} given history)")
+
+
 async def main() -> None:
     await ensure_indexes()
     await seed_books()
@@ -337,6 +390,7 @@ async def main() -> None:
     await seed_circulation()
     await seed_notifications()
     await seed_feedback()
+    await seed_leaderboard_students()
     counts = {
         c: await db[c].count_documents({})
         for c in ["categories", "books", "users", "borrow_requests", "borrow_transactions", "notifications", "feedback"]
