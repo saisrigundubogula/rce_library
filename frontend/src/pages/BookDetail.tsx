@@ -70,7 +70,7 @@ export default function BookDetail() {
         type="button"
         onClick={() => navigate(-1)}
         data-testid="book-detail-back-button"
-        className="inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground transition-colors hover:text-amber-300"
+        className="inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground transition-colors hover:text-primary/80"
       >
         <ArrowLeft className="h-4 w-4" aria-hidden /> Back
       </button>
@@ -81,8 +81,8 @@ export default function BookDetail() {
           <div className="mx-auto max-w-64">
             <BookCoverImage book={book} className="shadow-2xl" />
           </div>
-          <div className="mt-6 rounded-xl border border-amber-500/20 bg-card p-5" data-testid="book-detail-location-card">
-            <p className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-amber-400/90">
+          <div className="mt-6 rounded-xl border border-primary/20 bg-card p-5" data-testid="book-detail-location-card">
+            <p className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-primary">
               <MapPin className="h-3.5 w-3.5" aria-hidden /> Shelf locator
             </p>
             <div className="mt-3 grid grid-cols-3 gap-2 text-center">
@@ -91,16 +91,16 @@ export default function BookDetail() {
                 { icon: Layers, label: "Rack", value: book.rack_number || "—" },
                 { icon: BookCoverImageFallback, label: "Shelf", value: book.shelf_number || "—" },
               ].map((tile) => (
-                <div key={tile.label} className="rounded-lg bg-[#0D1527] px-2 py-3" data-testid={`book-detail-location-${tile.label.toLowerCase()}`}>
-                  <tile.icon className="mx-auto h-4 w-4 text-amber-400" aria-hidden />
+                <div key={tile.label} className="rounded-lg bg-background px-2 py-3" data-testid={`book-detail-location-${tile.label.toLowerCase()}`}>
+                  <tile.icon className="mx-auto h-4 w-4 text-primary" aria-hidden />
                   <p className="mt-1.5 font-mono text-sm font-semibold text-foreground">{tile.value}</p>
                   <p className="text-[10px] uppercase tracking-wider text-muted-foreground">{tile.label}</p>
                 </div>
               ))}
             </div>
             <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
-              Go to {book.floor || "the main block"}, find rack <span className="font-mono text-slate-300">{book.rack_number || "—"}</span> and look
-              at shelf <span className="font-mono text-slate-300">{book.shelf_number || "—"}</span>.
+              Go to {book.floor || "the main block"}, find rack <span className="font-mono text-foreground/80">{book.rack_number || "—"}</span> and look
+              at shelf <span className="font-mono text-foreground/80">{book.shelf_number || "—"}</span>.
             </p>
           </div>
         </div>
@@ -112,7 +112,7 @@ export default function BookDetail() {
               {book.category_name}
             </span>
             {book.featured && (
-              <span className="rounded-sm bg-amber-500/90 px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider text-[#1C1917]">
+              <span className="rounded-sm bg-primary/90 px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider text-primary-foreground">
                 Featured
               </span>
             )}
@@ -127,19 +127,19 @@ export default function BookDetail() {
           <div className="mt-5 flex flex-wrap items-center gap-4">
             <AvailabilityBadge available={book.available_copies} total={book.total_copies} />
             <div className="min-w-40 flex-1">
-              <div className="h-1.5 overflow-hidden rounded-full bg-slate-800">
-                <div className="h-full rounded-full bg-emerald-400 transition-all" style={{ width: `${gauge}%` }} />
+              <div className="h-1.5 overflow-hidden rounded-full bg-secondary">
+                <div className="h-full rounded-full bg-emerald-600 transition-all" style={{ width: `${gauge}%` }} />
               </div>
               <p className="mt-1 font-mono text-[11px] text-muted-foreground">{gauge}% of copies on the shelf</p>
             </div>
           </div>
 
-          <p className="mt-6 max-w-3xl text-base leading-relaxed text-slate-300" data-testid="book-detail-description">
+          <p className="mt-6 max-w-3xl text-base leading-relaxed text-foreground/80" data-testid="book-detail-description">
             {book.description}
           </p>
 
           {/* Publication details */}
-          <dl className="mt-8 grid grid-cols-2 gap-x-8 gap-y-4 rounded-xl border border-slate-800/80 bg-card p-5 sm:grid-cols-3" data-testid="book-detail-publication-details">
+          <dl className="mt-8 grid grid-cols-2 gap-x-8 gap-y-4 rounded-xl border border-border bg-card p-5 sm:grid-cols-3" data-testid="book-detail-publication-details">
             {[
               { icon: FileText, label: "Book ID", value: book.book_code },
               { icon: Tag, label: "ISBN", value: book.isbn || "—" },
@@ -150,7 +150,7 @@ export default function BookDetail() {
             ].map((row) => (
               <div key={row.label}>
                 <dt className="flex items-center gap-1.5 text-[11px] uppercase tracking-wider text-muted-foreground">
-                  <row.icon className="h-3.5 w-3.5 text-amber-400/80" aria-hidden /> {row.label}
+                  <row.icon className="h-3.5 w-3.5 text-primary" aria-hidden /> {row.label}
                 </dt>
                 <dd className="mt-1 font-mono text-sm text-foreground">{row.value}</dd>
               </div>
@@ -172,7 +172,7 @@ export default function BookDetail() {
                     </Button>
                   }
                 />
-                <DialogContent className="border-slate-800 bg-[#111C35]">
+                <DialogContent className="border-border bg-card">
                   <DialogHeader>
                     <DialogTitle className="font-heading">Request to borrow</DialogTitle>
                   </DialogHeader>
@@ -186,7 +186,7 @@ export default function BookDetail() {
                     onChange={(e) => setNote(e.target.value)}
                     placeholder="Optional note for the librarian (e.g. needed before internals)…"
                     data-testid="request-dialog-note"
-                    className="border-slate-700 bg-[#0D1527] text-sm"
+                    className="border-border bg-background text-sm"
                     maxLength={500}
                   />
                   <div className="flex justify-end gap-2">
@@ -219,7 +219,7 @@ export default function BookDetail() {
                     key={b.id}
                     to={`/books/${b.id}`}
                     data-testid={`related-book-card-${b.id}`}
-                    className="flex gap-3 rounded-xl border border-slate-800/80 bg-card p-3 transition-[border-color,transform] duration-300 hover:-translate-y-0.5 hover:border-amber-500/30"
+                    className="flex gap-3 rounded-xl border border-border bg-card p-3 transition-[border-color,transform] duration-300 hover:-translate-y-0.5 hover:border-primary/30"
                   >
                     <div className="w-12 shrink-0">
                       <BookCoverImage book={b} />

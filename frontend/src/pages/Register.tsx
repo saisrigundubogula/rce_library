@@ -65,7 +65,7 @@ export default function Register() {
 
   return (
     <div className="mx-auto max-w-2xl px-4 py-10 sm:px-6 lg:py-16">
-      <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-amber-400/90">Student registration</p>
+      <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-primary">Student registration</p>
       <h1 className="mt-2 font-heading text-3xl font-semibold tracking-tight text-foreground">
         Join the RCE Digital Library
       </h1>
@@ -74,7 +74,7 @@ export default function Register() {
         private to your account.
       </p>
 
-      <form onSubmit={submit} className="mt-8 space-y-5 rounded-2xl border border-slate-800/80 bg-card p-6 sm:p-8" noValidate>
+      <form onSubmit={submit} className="mt-8 space-y-5 rounded-2xl border border-border bg-card p-6 sm:p-8" noValidate>
         <Field label="Full name" error={errors.full_name} testid="register-name-input">
           <Input
             value={form.full_name}
@@ -82,7 +82,7 @@ export default function Register() {
             placeholder="Ananya Sharma"
             autoComplete="name"
             data-testid="register-name-input"
-            className="h-11 border-slate-700/80 bg-[#0D1527]"
+            className="h-11 border-border bg-background"
           />
         </Field>
         <Field label="Student ID" error={errors.student_id} testid="register-student-id-input">
@@ -91,7 +91,7 @@ export default function Register() {
             onChange={(e) => set("student_id", e.target.value.toUpperCase())}
             placeholder="22RCE0512"
             data-testid="register-student-id-input"
-            className="h-11 border-slate-700/80 bg-[#0D1527] font-mono"
+            className="h-11 border-border bg-background font-mono"
           />
         </Field>
         <Field label="College email" error={errors.email} testid="register-email-input">
@@ -102,13 +102,13 @@ export default function Register() {
             placeholder="ananya.sharma@rce.edu.in"
             autoComplete="email"
             data-testid="register-email-input"
-            className="h-11 border-slate-700/80 bg-[#0D1527]"
+            className="h-11 border-border bg-background"
           />
         </Field>
         <div className="grid gap-5 sm:grid-cols-2">
           <Field label="Department" error={errors.department} testid="register-department-input">
             <Select value={form.department} onValueChange={(v: string) => set("department", v)}>
-              <SelectTrigger className="h-11 border-slate-700/80 bg-[#0D1527]" data-testid="register-department-input">
+              <SelectTrigger className="h-11 border-border bg-background" data-testid="register-department-input">
                 <SelectValue>{form.department || "Choose department"}</SelectValue>
               </SelectTrigger>
               <SelectContent>
@@ -120,7 +120,7 @@ export default function Register() {
           </Field>
           <Field label="Year of study" error={errors.year_of_study} testid="register-year-input">
             <Select value={form.year_of_study} onValueChange={(v: string) => set("year_of_study", v)}>
-              <SelectTrigger className="h-11 border-slate-700/80 bg-[#0D1527]" data-testid="register-year-input">
+              <SelectTrigger className="h-11 border-border bg-background" data-testid="register-year-input">
                 <SelectValue>{form.year_of_study || "Choose year"}</SelectValue>
               </SelectTrigger>
               <SelectContent>
@@ -139,7 +139,7 @@ export default function Register() {
             placeholder="At least 6 characters"
             autoComplete="new-password"
             data-testid="register-password-input"
-            className="h-11 border-slate-700/80 bg-[#0D1527]"
+            className="h-11 border-border bg-background"
           />
         </Field>
 
@@ -148,7 +148,7 @@ export default function Register() {
         </Button>
         <p className="text-center text-sm text-muted-foreground">
           Already registered?{" "}
-          <Link to="/login" className="font-semibold text-amber-300 hover:text-amber-200" data-testid="register-login-link">
+          <Link to="/login" className="font-semibold text-primary hover:text-primary/80" data-testid="register-login-link">
             Sign in
           </Link>
         </p>
@@ -173,7 +173,7 @@ function Field({
       <Label className="text-foreground">{label}</Label>
       {children}
       {error && (
-        <p role="alert" data-testid={`${testid}-error`} className="text-xs text-red-400">
+        <p role="alert" data-testid={`${testid}-error`} className="text-xs text-red-600">
           {error}
         </p>
       )}

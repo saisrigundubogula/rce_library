@@ -17,7 +17,7 @@ export function StarRating({
         <svg
           key={star}
           viewBox="0 0 24 24"
-          className={cn(SIZES[size], star <= Math.round(value) ? "fill-amber-400 text-amber-400" : "fill-transparent text-muted-foreground/40")}
+          className={cn(SIZES[size], star <= Math.round(value) ? "fill-primary text-primary" : "fill-transparent text-muted-foreground/40")}
           strokeWidth="1.6"
           aria-hidden
         >
@@ -50,7 +50,7 @@ export function StarRatingInput({
             viewBox="0 0 24 24"
             className={cn(
               "h-8 w-8 transition-transform duration-200 hover:scale-110",
-              star <= value ? "fill-amber-400 text-amber-400" : "fill-transparent text-muted-foreground/40",
+              star <= value ? "fill-primary text-primary" : "fill-transparent text-muted-foreground/40",
             )}
             strokeWidth="1.6"
           >

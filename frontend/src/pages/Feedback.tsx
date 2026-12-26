@@ -72,7 +72,7 @@ export default function Feedback() {
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
-      <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-amber-400/90">Feedback & suggestions</p>
+      <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-primary">Feedback & suggestions</p>
       <h1 className="mt-2 font-heading text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
         Help us build a better library
       </h1>
@@ -83,7 +83,7 @@ export default function Feedback() {
 
       <div className="mt-10 grid gap-8 lg:grid-cols-5">
         {/* Form */}
-        <form onSubmit={submitHandler} className="space-y-6 rounded-2xl border border-slate-800/80 bg-card p-6 sm:p-8 lg:col-span-3" noValidate data-testid="feedback-form">
+        <form onSubmit={submitHandler} className="space-y-6 rounded-2xl border border-border bg-card p-6 sm:p-8 lg:col-span-3" noValidate data-testid="feedback-form">
           <div className="space-y-2.5">
             <Label className="text-foreground">Your library experience rating</Label>
             <StarRatingInput value={rating} onChange={setRating} />
@@ -93,7 +93,7 @@ export default function Feedback() {
           <div className="space-y-2">
             <Label className="text-foreground">What is this about?</Label>
             <Select value={category} onValueChange={(v: string) => setCategory(v)}>
-              <SelectTrigger className="h-11 border-slate-700/80 bg-[#0D1527]" data-testid="feedback-category-select">
+              <SelectTrigger className="h-11 border-border bg-background" data-testid="feedback-category-select">
                 <SelectValue>{(v: string) => CATEGORIES.find((c) => c.value === v)?.label ?? "Choose a topic"}</SelectValue>
               </SelectTrigger>
               <SelectContent>
@@ -113,7 +113,7 @@ export default function Feedback() {
               maxLength={2000}
               placeholder="What did we do well? What could be better?"
               data-testid="feedback-message-input"
-              className="border-slate-700/80 bg-[#0D1527] text-sm"
+              className="border-border bg-background text-sm"
             />
           </div>
 
@@ -126,7 +126,7 @@ export default function Feedback() {
                 maxLength={300}
                 placeholder="e.g. “Designing Data-Intensive Applications by Kleppmann”"
                 data-testid="feedback-book-suggestion-input"
-                className="h-11 border-slate-700/80 bg-[#0D1527] text-sm"
+                className="h-11 border-border bg-background text-sm"
               />
             </div>
           )}
@@ -135,11 +135,11 @@ export default function Feedback() {
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-2">
                 <Label className="text-foreground">Name (optional)</Label>
-                <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="Your name" data-testid="feedback-name-input" className="h-11 border-slate-700/80 bg-[#0D1527]" />
+                <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="Your name" data-testid="feedback-name-input" className="h-11 border-border bg-background" />
               </div>
               <div className="space-y-2">
                 <Label className="text-foreground">Email (optional)</Label>
-                <Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@rce.edu.in" data-testid="feedback-email-input" className="h-11 border-slate-700/80 bg-[#0D1527]" />
+                <Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@rce.edu.in" data-testid="feedback-email-input" className="h-11 border-border bg-background" />
               </div>
             </div>
           )}
@@ -151,9 +151,9 @@ export default function Feedback() {
 
         {/* Summary */}
         <aside className="space-y-4 lg:col-span-2" data-testid="feedback-summary">
-          <div className="rounded-2xl border border-amber-500/20 bg-card p-6 text-center">
-            <MessageSquareHeart className="mx-auto h-8 w-8 text-amber-400" aria-hidden />
-            <p className="mt-3 font-mono text-4xl font-semibold text-amber-300" data-testid="feedback-average-rating">
+          <div className="rounded-2xl border border-primary/20 bg-card p-6 text-center">
+            <MessageSquareHeart className="mx-auto h-8 w-8 text-primary" aria-hidden />
+            <p className="mt-3 font-mono text-4xl font-semibold text-primary" data-testid="feedback-average-rating">
               {stats ? (stats.average_rating ? stats.average_rating.toFixed(1) : "—") : "…"}
             </p>
             <div className="mt-2 flex justify-center">
@@ -163,7 +163,7 @@ export default function Feedback() {
               average from {stats?.feedback_count ?? "—"} reader{stats?.feedback_count === 1 ? "" : "s"}
             </p>
           </div>
-          <div className="rounded-2xl border border-slate-800/80 bg-card p-6 text-sm leading-relaxed text-muted-foreground">
+          <div className="rounded-2xl border border-border bg-card p-6 text-sm leading-relaxed text-muted-foreground">
             <p className="font-heading text-base font-semibold text-foreground">What happens to your words?</p>
             <ul className="mt-3 list-disc space-y-1.5 pl-4">
               <li>Every submission lands in the librarian's console instantly.</li>

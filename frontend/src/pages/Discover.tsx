@@ -77,7 +77,7 @@ export default function Discover() {
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
-      <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-amber-400/90">Smart discovery</p>
+      <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-primary">Smart discovery</p>
       <h1 className="mt-2 font-heading text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
         Discover Books
       </h1>
@@ -87,7 +87,7 @@ export default function Discover() {
       </p>
 
       {/* Toolbar */}
-      <div className="mt-8 flex flex-col gap-4 rounded-2xl border border-slate-800/80 bg-card p-4 lg:flex-row lg:items-center">
+      <div className="mt-8 flex flex-col gap-4 rounded-2xl border border-border bg-card p-4 lg:flex-row lg:items-center">
         <div className="relative flex-1">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
           <Input
@@ -96,7 +96,7 @@ export default function Discover() {
             placeholder="Search the catalogue — try “Python”, “Silberschatz”, “9780078022159”…"
             data-testid="search-catalog-input"
             aria-label="Search library catalogue by title, author, ISBN or subject"
-            className="h-11 border-slate-700/80 bg-[#0D1527] pl-9 text-sm"
+            className="h-11 border-border bg-background pl-9 text-sm"
           />
         </div>
         <div className="flex items-center gap-3">
@@ -107,7 +107,7 @@ export default function Discover() {
               setPage(1);
             }}
           >
-            <SelectTrigger className="h-11 w-44 border-slate-700/80 bg-[#0D1527] text-sm" data-testid="sort-books-select" aria-label="Sort results">
+            <SelectTrigger className="h-11 w-44 border-border bg-background text-sm" data-testid="sort-books-select" aria-label="Sort results">
               <SelectValue>{(v: string) => (v === "recent" ? "Recently added" : v === "title" ? "Title A–Z" : "Most borrowed")}</SelectValue>
             </SelectTrigger>
             <SelectContent>
@@ -138,7 +138,7 @@ export default function Discover() {
       </div>
       <div className="mt-2 flex flex-wrap items-center gap-2" aria-label="Filter books by availability">
         {AVAILABILITY.map((a) => (
-          <FilterChip active={availability === a.value} onClick={() => { setAvailability(a.value); setPage(1); }} testid={`filter-availability-${a.value}`}>
+          <FilterChip key={a.value} active={availability === a.value} onClick={() => { setAvailability(a.value); setPage(1); }} testid={`filter-availability-${a.value}`}>
             {a.label}
           </FilterChip>
         ))}
@@ -146,7 +146,7 @@ export default function Discover() {
           type="button"
           onClick={resetFilters}
           data-testid="filters-reset-button"
-          className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:text-amber-300"
+          className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:text-primary/80"
         >
           <FilterX className="h-3.5 w-3.5" aria-hidden /> Reset
         </button>
@@ -156,14 +156,14 @@ export default function Discover() {
       {isLoading ? (
         <PageLoader label="Searching the shelves…" />
       ) : data && data.items.length === 0 ? (
-        <div className="mt-14 flex flex-col items-center gap-3 rounded-2xl border border-dashed border-slate-700/70 py-16 text-center" data-testid="books-empty-state">
+        <div className="mt-14 flex flex-col items-center gap-3 rounded-2xl border border-dashed border-border py-16 text-center" data-testid="books-empty-state">
           <Search className="h-8 w-8 text-muted-foreground" aria-hidden />
           <p className="font-heading text-lg text-foreground">No books matched your search</p>
           <p className="max-w-sm text-sm text-muted-foreground">
             Try a different title, author or ISBN — or ask the RCE Knowledge Assistant for the nearest
             match in the catalogue.
           </p>
-          <button type="button" onClick={resetFilters} className="text-sm font-semibold text-amber-300 hover:text-amber-200">
+          <button type="button" onClick={resetFilters} className="text-sm font-semibold text-primary hover:text-primary/80">
             Clear all filters
           </button>
         </div>
@@ -185,7 +185,7 @@ export default function Discover() {
                 disabled={page <= 1}
                 onClick={() => setPage((p) => Math.max(p - 1, 1))}
                 data-testid="pagination-prev-button"
-                className="rounded-md border border-slate-700/80 px-4 py-2 text-sm font-semibold text-foreground transition-colors hover:border-amber-500/50 disabled:opacity-30"
+                className="rounded-md border border-border px-4 py-2 text-sm font-semibold text-foreground transition-colors hover:border-primary/50 disabled:opacity-30"
               >
                 Previous
               </button>
@@ -197,7 +197,7 @@ export default function Discover() {
                 disabled={page >= totalPages}
                 onClick={() => setPage((p) => p + 1)}
                 data-testid="pagination-next-button"
-                className="rounded-md border border-slate-700/80 px-4 py-2 text-sm font-semibold text-foreground transition-colors hover:border-amber-500/50 disabled:opacity-30"
+                className="rounded-md border border-border px-4 py-2 text-sm font-semibold text-foreground transition-colors hover:border-primary/50 disabled:opacity-30"
               >
                 Next
               </button>
@@ -230,8 +230,8 @@ function FilterChip({
       aria-pressed={active}
       className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors ${
         active
-          ? "border-amber-500/60 bg-amber-500/15 text-amber-300"
-          : "border-slate-700/80 text-slate-300 hover:border-amber-500/40 hover:text-amber-200"
+          ? "border-primary/60 bg-primary/15 text-primary"
+          : "border-border text-foreground/80 hover:border-primary/40 hover:text-primary/80"
       }`}
     >
       {color && <span className="h-2 w-2 rounded-full" style={{ backgroundColor: color }} aria-hidden />}

@@ -20,7 +20,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { StarRating } from "@/components/common/StarRating";
 import { PageLoader } from "@/components/common/PageLoader";
 
-const AXIS = { stroke: "#64748B", fontSize: 11, fontFamily: "monospace" } as const;
+const AXIS = { stroke: "#7A6F63", fontSize: 11, fontFamily: "monospace" } as const;
 
 export default function Admin() {
   const queryClient = useQueryClient();
@@ -104,7 +104,7 @@ export default function Admin() {
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-amber-400/90">Librarian console</p>
+          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-primary">Librarian console</p>
           <h1 className="mt-2 font-heading text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
             Library Command Center
           </h1>
@@ -117,8 +117,8 @@ export default function Admin() {
       {/* KPI cards */}
       <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {kpis.map((kpi) => (
-          <div key={kpi.label} className="rounded-2xl border border-slate-800/80 bg-card p-5" data-testid={kpi.testid}>
-            <p className="font-mono text-3xl font-semibold text-amber-300">{kpi.value.toLocaleString("en-IN")}</p>
+          <div key={kpi.label} className="rounded-2xl border border-border bg-card p-5" data-testid={kpi.testid}>
+            <p className="font-mono text-3xl font-semibold text-primary">{kpi.value.toLocaleString("en-IN")}</p>
             <p className="mt-1 text-xs font-medium uppercase tracking-wider text-muted-foreground">{kpi.label}</p>
           </div>
         ))}
@@ -126,43 +126,43 @@ export default function Admin() {
 
       {/* Charts */}
       <div className="mt-6 grid gap-6 lg:grid-cols-2">
-        <section className="rounded-2xl border border-slate-800/80 bg-card p-5" data-testid="admin-chart-trend">
+        <section className="rounded-2xl border border-border bg-card p-5" data-testid="admin-chart-trend">
           <h2 className="font-heading text-lg font-semibold text-foreground">Circulation trend</h2>
           <p className="text-xs text-muted-foreground">Books borrowed vs returned, last 6 months</p>
           <div className="mt-4 h-64">
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={stats.trend} margin={{ top: 4, right: 8, bottom: 0, left: -18 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#1E293B" />
-                <XAxis dataKey="month" tick={AXIS} axisLine={{ stroke: "#1E293B" }} tickLine={false} />
+                <CartesianGrid strokeDasharray="3 3" stroke="#EFE4D4" />
+                <XAxis dataKey="month" tick={AXIS} axisLine={{ stroke: "#EADCC8" }} tickLine={false} />
                 <YAxis tick={AXIS} axisLine={false} tickLine={false} allowDecimals={false} />
                 <Tooltip
-                  contentStyle={{ backgroundColor: "#111C35", border: "1px solid #1E293B", borderRadius: 8, color: "#F1F5F9", fontSize: 12 }}
+                  contentStyle={{ backgroundColor: "#FFFFFF", border: "1px solid #EADCC8", borderRadius: 8, color: "#2B2B2B", fontSize: 12 }}
                   formatter={(value: number, name: string) => [value, name === "borrowed" ? "Borrowed" : "Returned"]}
                   labelFormatter={(label: string) => String(label)}
                 />
-                <Line type="monotone" dataKey="borrowed" stroke="#F59E0B" strokeWidth={2.5} dot={{ r: 3, fill: "#F59E0B" }} />
-                <Line type="monotone" dataKey="returned" stroke="#38BDF8" strokeWidth={2} dot={{ r: 3, fill: "#38BDF8" }} />
+                <Line type="monotone" dataKey="borrowed" stroke="#D47F1E" strokeWidth={2.5} dot={{ r: 3, fill: "#D47F1E" }} />
+                <Line type="monotone" dataKey="returned" stroke="#1B8BC7" strokeWidth={2} dot={{ r: 3, fill: "#1B8BC7" }} />
               </LineChart>
             </ResponsiveContainer>
           </div>
         </section>
 
-        <section className="rounded-2xl border border-slate-800/80 bg-card p-5" data-testid="admin-chart-categories">
+        <section className="rounded-2xl border border-border bg-card p-5" data-testid="admin-chart-categories">
           <h2 className="font-heading text-lg font-semibold text-foreground">Inventory by department</h2>
           <p className="text-xs text-muted-foreground">Titles in each collection</p>
           <div className="mt-4 h-64">
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={stats.category_distribution} margin={{ top: 4, right: 8, bottom: 0, left: -18 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#1E293B" />
-                <XAxis dataKey="name" tick={{ ...AXIS, fontSize: 10 }} axisLine={{ stroke: "#1E293B" }} tickLine={false} interval={0} height={50} angle={-18} textAnchor="end" />
+              <BarChart data={stats.category_distribution} margin={{ top: 4, right: 8, bottom: 8, left: 6 }}>
+                <CartesianGrid strokeDasharray="3 3" stroke="#EFE4D4" />
+                <XAxis dataKey="name" tick={{ ...AXIS, fontSize: 10 }} axisLine={{ stroke: "#EADCC8" }} tickLine={false} interval={0} height={62} angle={-20} textAnchor="end" />
                 <YAxis tick={AXIS} axisLine={false} tickLine={false} allowDecimals={false} />
                 <Tooltip
-                  contentStyle={{ backgroundColor: "#111C35", border: "1px solid #1E293B", borderRadius: 8, color: "#F1F5F9", fontSize: 12 }}
+                  contentStyle={{ backgroundColor: "#FFFFFF", border: "1px solid #EADCC8", borderRadius: 8, color: "#2B2B2B", fontSize: 12 }}
                   formatter={(value: number, name: string) => [value, name === "titles" ? "Titles" : "Copies"]}
                   labelFormatter={(label: string) => String(label)}
                 />
-                <Bar dataKey="titles" fill="#F59E0B" radius={[6, 6, 0, 0]} />
-                <Bar dataKey="copies" fill="#1E3A8A" radius={[6, 6, 0, 0]} />
+                <Bar dataKey="titles" fill="#D47F1E" radius={[6, 6, 0, 0]} />
+                <Bar dataKey="copies" fill="#3A3A3A" radius={[6, 6, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -171,7 +171,7 @@ export default function Admin() {
 
       {/* Management tabs */}
       <Tabs defaultValue="requests" className="mt-10">
-        <TabsList className="bg-[#111C35]" data-testid="admin-tabs">
+        <TabsList className="bg-card" data-testid="admin-tabs">
           <TabsTrigger value="requests" data-testid="admin-tab-requests">Approval queue ({(requests ?? []).length})</TabsTrigger>
           <TabsTrigger value="returns" data-testid="admin-tab-returns">Returns ({(activeLoans ?? []).length})</TabsTrigger>
           <TabsTrigger value="inventory" data-testid="admin-tab-inventory">Inventory</TabsTrigger>
@@ -186,20 +186,20 @@ export default function Admin() {
           ) : (
             <ul className="space-y-3">
               {(requests ?? []).map((r) => (
-                <li key={r.id} data-testid={`admin-request-row-${r.id}`} className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-slate-800/80 bg-card p-4">
+                <li key={r.id} data-testid={`admin-request-row-${r.id}`} className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-border bg-card p-4">
                   <div className="min-w-0">
                     <p className="font-semibold text-foreground">{r.book_title}</p>
                     <p className="mt-0.5 text-xs text-muted-foreground">
                       {r.student_name} · <span className="font-mono">{r.student_ref}</span> · requested{" "}
                       {format(parseISO(r.created_at), "dd MMM yyyy")}
                     </p>
-                    {r.note && <p className="mt-1 text-sm italic text-slate-400">“{r.note}”</p>}
+                    {r.note && <p className="mt-1 text-sm italic text-muted-foreground">“{r.note}”</p>}
                   </div>
                   <div className="flex items-center gap-2">
                     <Button size="sm" className="font-semibold" onClick={() => approve.mutate(r.id)} disabled={approve.isPending} data-testid={`admin-approve-button-${r.id}`}>
                       <Check className="mr-1 h-4 w-4" aria-hidden /> Approve
                     </Button>
-                    <Button size="sm" variant="outline" className="border-red-400/30 text-red-300 hover:border-red-400/60 hover:text-red-200" onClick={() => { setRejectTarget(r); setRejectReason(""); }} data-testid={`admin-reject-button-${r.id}`}>
+                    <Button size="sm" variant="outline" className="border-red-600/30 text-red-700 hover:border-red-600/60 hover:text-red-800" onClick={() => { setRejectTarget(r); setRejectReason(""); }} data-testid={`admin-reject-button-${r.id}`}>
                       <X className="mr-1 h-4 w-4" aria-hidden /> Reject
                     </Button>
                   </div>
@@ -216,7 +216,7 @@ export default function Admin() {
           ) : (
             <Table data-testid="admin-returns-table">
               <TableHeader>
-                <TableRow className="border-slate-800">
+                <TableRow className="border-border">
                   <TableHead>Book</TableHead>
                   <TableHead>Student</TableHead>
                   <TableHead>Due</TableHead>
@@ -227,7 +227,7 @@ export default function Admin() {
                 {(activeLoans ?? []).map((t) => {
                   const overdue = new Date(t.due_date) < new Date();
                   return (
-                    <TableRow key={t.id} data-testid={`admin-return-row-${t.id}`} className="border-slate-800/70">
+                    <TableRow key={t.id} data-testid={`admin-return-row-${t.id}`} className="border-border">
                       <TableCell>
                         <p className="font-semibold text-foreground">{t.book_title}</p>
                         <p className="font-mono text-xs text-muted-foreground">{t.book_code}</p>
@@ -237,7 +237,7 @@ export default function Admin() {
                         <p className="font-mono text-xs text-muted-foreground">{t.student_ref}</p>
                       </TableCell>
                       <TableCell>
-                        <span className={`text-sm ${overdue ? "text-red-300" : "text-muted-foreground"}`}>
+                        <span className={`text-sm ${overdue ? "text-red-700" : "text-muted-foreground"}`}>
                           {format(parseISO(t.due_date), "dd MMM yyyy")}
                           {overdue ? " · overdue" : ""}
                         </span>
@@ -264,7 +264,7 @@ export default function Admin() {
           </div>
           <Table data-testid="admin-inventory-table">
             <TableHeader>
-              <TableRow className="border-slate-800">
+              <TableRow className="border-border">
                 <TableHead>Title</TableHead>
                 <TableHead>Category</TableHead>
                 <TableHead>Copies</TableHead>
@@ -274,14 +274,14 @@ export default function Admin() {
             </TableHeader>
             <TableBody>
               {(books?.items ?? []).map((b) => (
-                <TableRow key={b.id} data-testid={`admin-book-row-${b.id}`} className="border-slate-800/70">
+                <TableRow key={b.id} data-testid={`admin-book-row-${b.id}`} className="border-border">
                   <TableCell>
                     <p className="max-w-64 truncate font-semibold text-foreground">{b.title}</p>
                     <p className="text-xs text-muted-foreground">{b.author}</p>
                   </TableCell>
                   <TableCell className="text-sm text-muted-foreground">{b.category_name}</TableCell>
                   <TableCell>
-                    <span className={`font-mono text-sm ${b.available_copies === 0 ? "text-red-300" : "text-emerald-300"}`}>
+                    <span className={`font-mono text-sm ${b.available_copies === 0 ? "text-red-700" : "text-emerald-700"}`}>
                       {b.available_copies}/{b.total_copies}
                     </span>
                   </TableCell>
@@ -295,7 +295,7 @@ export default function Admin() {
                     <Button
                       size="icon-xs"
                       variant="ghost"
-                      className="text-red-300 hover:text-red-200"
+                      className="text-red-700 hover:text-red-800"
                       onClick={() => {
                         if (window.confirm(`Remove "${b.title}" from the catalogue? This cannot be undone.`)) {
                           deleteBook.mutate(b.id);
@@ -317,7 +317,7 @@ export default function Admin() {
         <TabsContent value="students" className="mt-4" data-testid="admin-students-list">
           <Table data-testid="admin-students-table">
             <TableHeader>
-              <TableRow className="border-slate-800">
+              <TableRow className="border-border">
                 <TableHead>Student</TableHead>
                 <TableHead>Department</TableHead>
                 <TableHead>Year</TableHead>
@@ -326,14 +326,14 @@ export default function Admin() {
             </TableHeader>
             <TableBody>
               {(students ?? []).map((s) => (
-                <TableRow key={s.id} data-testid={`admin-student-row-${s.id}`} className="border-slate-800/70">
+                <TableRow key={s.id} data-testid={`admin-student-row-${s.id}`} className="border-border">
                   <TableCell>
                     <p className="font-semibold text-foreground">{s.full_name}</p>
                     <p className="font-mono text-xs text-muted-foreground">{s.student_id} · {s.email}</p>
                   </TableCell>
                   <TableCell className="text-sm text-muted-foreground">{s.department}</TableCell>
                   <TableCell className="text-sm text-muted-foreground">{s.year_of_study}</TableCell>
-                  <TableCell><span className="font-mono text-sm text-amber-300">{s.active_borrows}/3</span></TableCell>
+                  <TableCell><span className="font-mono text-sm text-primary">{s.active_borrows}/3</span></TableCell>
                 </TableRow>
               ))}
             </TableBody>
@@ -347,13 +347,13 @@ export default function Admin() {
           ) : (
             <ul className="grid gap-4 md:grid-cols-2">
               {(feedback?.items ?? []).map((f) => (
-                <li key={f.id} data-testid={`admin-feedback-item-${f.id}`} className="rounded-xl border border-slate-800/80 bg-card p-4">
+                <li key={f.id} data-testid={`admin-feedback-item-${f.id}`} className="rounded-xl border border-border bg-card p-4">
                   <div className="flex items-center justify-between gap-2">
                     <StarRating value={f.rating} />
-                    <Badge variant="outline" className="border-slate-700 text-muted-foreground">{f.category}</Badge>
+                    <Badge variant="outline" className="border-border text-muted-foreground">{f.category}</Badge>
                   </div>
-                  <p className="mt-2 text-sm leading-relaxed text-slate-300">“{f.message}”</p>
-                  {f.book_suggestion && <p className="mt-2 text-xs text-amber-300">Book suggestion: {f.book_suggestion}</p>}
+                  <p className="mt-2 text-sm leading-relaxed text-foreground/80">“{f.message}”</p>
+                  {f.book_suggestion && <p className="mt-2 text-xs text-primary">Book suggestion: {f.book_suggestion}</p>}
                   <p className="mt-2 text-xs text-muted-foreground">
                     {f.name || "Anonymous"}{f.student_ref ? ` · ${f.student_ref}` : ""} · {format(parseISO(f.created_at), "dd MMM yyyy")}
                   </p>
@@ -366,7 +366,7 @@ export default function Admin() {
 
       {/* Reject dialog */}
       <Dialog open={Boolean(rejectTarget)} onOpenChange={(open) => !open && setRejectTarget(null)}>
-        <DialogContent className="border-slate-800 bg-[#111C35]" data-testid="admin-reject-dialog">
+        <DialogContent className="border-border bg-card" data-testid="admin-reject-dialog">
           <DialogHeader>
             <DialogTitle className="font-heading">Decline request</DialogTitle>
           </DialogHeader>
@@ -380,7 +380,7 @@ export default function Admin() {
             placeholder="Reason (e.g. reserved for internals week)…"
             maxLength={300}
             data-testid="admin-reject-reason-input"
-            className="border-slate-700 bg-[#0D1527] text-sm"
+            className="border-border bg-background text-sm"
           />
           <div className="flex justify-end gap-2">
             <Button variant="ghost" onClick={() => setRejectTarget(null)} data-testid="admin-reject-cancel">Cancel</Button>
@@ -412,7 +412,7 @@ export default function Admin() {
 
 function Blank({ text, testid }: { text: string; testid: string }) {
   return (
-    <div className="rounded-2xl border border-dashed border-slate-700/70 py-14 text-center text-sm text-muted-foreground" data-testid={testid}>
+    <div className="rounded-2xl border border-dashed border-border py-14 text-center text-sm text-muted-foreground" data-testid={testid}>
       {text}
     </div>
   );
@@ -547,34 +547,34 @@ function BookFormDialog({
 
   return (
     <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="max-h-[90svh] overflow-y-auto border-slate-800 bg-[#111C35]" data-testid="admin-book-form-dialog">
+      <DialogContent className="max-h-[90svh] overflow-y-auto border-border bg-card" data-testid="admin-book-form-dialog">
         <DialogHeader>
           <DialogTitle className="font-heading">{book ? `Edit — ${book.title}` : "Add a new book"}</DialogTitle>
         </DialogHeader>
         <form onSubmit={submit} className="space-y-4" noValidate>
           <Row>
             <FieldWrap label="Title" error={errors.title}>
-              <Input value={form.title} onChange={(e) => set("title", e.target.value)} data-testid="admin-book-form-title" className="border-slate-700 bg-[#0D1527]" />
+              <Input value={form.title} onChange={(e) => set("title", e.target.value)} data-testid="admin-book-form-title" className="border-border bg-background" />
             </FieldWrap>
             <FieldWrap label="Author" error={errors.author}>
-              <Input value={form.author} onChange={(e) => set("author", e.target.value)} data-testid="admin-book-form-author" className="border-slate-700 bg-[#0D1527]" />
+              <Input value={form.author} onChange={(e) => set("author", e.target.value)} data-testid="admin-book-form-author" className="border-border bg-background" />
             </FieldWrap>
           </Row>
           <Row>
             <FieldWrap label="ISBN">
-              <Input value={form.isbn} onChange={(e) => set("isbn", e.target.value)} data-testid="admin-book-form-isbn" className="border-slate-700 bg-[#0D1527] font-mono" />
+              <Input value={form.isbn} onChange={(e) => set("isbn", e.target.value)} data-testid="admin-book-form-isbn" className="border-border bg-background font-mono" />
             </FieldWrap>
             <FieldWrap label="Publisher">
-              <Input value={form.publisher} onChange={(e) => set("publisher", e.target.value)} data-testid="admin-book-form-publisher" className="border-slate-700 bg-[#0D1527]" />
+              <Input value={form.publisher} onChange={(e) => set("publisher", e.target.value)} data-testid="admin-book-form-publisher" className="border-border bg-background" />
             </FieldWrap>
             <FieldWrap label="Edition">
-              <Input value={form.edition} onChange={(e) => set("edition", e.target.value)} data-testid="admin-book-form-edition" className="border-slate-700 bg-[#0D1527]" />
+              <Input value={form.edition} onChange={(e) => set("edition", e.target.value)} data-testid="admin-book-form-edition" className="border-border bg-background" />
             </FieldWrap>
           </Row>
           <Row>
             <FieldWrap label="Category" error={errors.category}>
               <Select value={form.category} onValueChange={(v: string) => set("category", v)}>
-                <SelectTrigger className="border-slate-700 bg-[#0D1527]" data-testid="admin-book-form-category">
+                <SelectTrigger className="border-border bg-background" data-testid="admin-book-form-category">
                   <SelectValue>{form.category ? (categories.find((c) => c.slug === form.category)?.name ?? form.category) : "Choose category"}</SelectValue>
                 </SelectTrigger>
                 <SelectContent>
@@ -585,30 +585,30 @@ function BookFormDialog({
               </Select>
             </FieldWrap>
             <FieldWrap label="Publication year" error={errors.publication_year}>
-              <Input type="number" value={form.publication_year} onChange={(e) => set("publication_year", e.target.value)} data-testid="admin-book-form-year" className="border-slate-700 bg-[#0D1527]" />
+              <Input type="number" value={form.publication_year} onChange={(e) => set("publication_year", e.target.value)} data-testid="admin-book-form-year" className="border-border bg-background" />
             </FieldWrap>
             <FieldWrap label={book ? "Total copies" : "Copies"} error={errors.total_copies}>
-              <Input type="number" min={1} value={form.total_copies} onChange={(e) => set("total_copies", e.target.value)} data-testid="admin-book-form-total-copies" className="border-slate-700 bg-[#0D1527]" />
+              <Input type="number" min={1} value={form.total_copies} onChange={(e) => set("total_copies", e.target.value)} data-testid="admin-book-form-total-copies" className="border-border bg-background" />
             </FieldWrap>
           </Row>
           <Row>
             <FieldWrap label="Floor">
-              <Input value={form.floor} onChange={(e) => set("floor", e.target.value)} placeholder="Floor 2" data-testid="admin-book-form-floor" className="border-slate-700 bg-[#0D1527]" />
+              <Input value={form.floor} onChange={(e) => set("floor", e.target.value)} placeholder="Floor 2" data-testid="admin-book-form-floor" className="border-border bg-background" />
             </FieldWrap>
             <FieldWrap label="Rack number">
-              <Input value={form.rack_number} onChange={(e) => set("rack_number", e.target.value)} placeholder="R-04" data-testid="admin-book-form-rack" className="border-slate-700 bg-[#0D1527]" />
+              <Input value={form.rack_number} onChange={(e) => set("rack_number", e.target.value)} placeholder="R-04" data-testid="admin-book-form-rack" className="border-border bg-background" />
             </FieldWrap>
             <FieldWrap label="Shelf number">
-              <Input value={form.shelf_number} onChange={(e) => set("shelf_number", e.target.value)} placeholder="S-12" data-testid="admin-book-form-shelf" className="border-slate-700 bg-[#0D1527]" />
+              <Input value={form.shelf_number} onChange={(e) => set("shelf_number", e.target.value)} placeholder="S-12" data-testid="admin-book-form-shelf" className="border-border bg-background" />
             </FieldWrap>
             {book && (
               <FieldWrap label="Available copies">
-                <Input type="number" min={0} value={form.available_copies} onChange={(e) => set("available_copies", e.target.value)} data-testid="admin-book-form-available-copies" className="border-slate-700 bg-[#0D1527]" />
+                <Input type="number" min={0} value={form.available_copies} onChange={(e) => set("available_copies", e.target.value)} data-testid="admin-book-form-available-copies" className="border-border bg-background" />
               </FieldWrap>
             )}
           </Row>
           <FieldWrap label="Description">
-            <Textarea value={form.description} onChange={(e) => set("description", e.target.value)} rows={3} data-testid="admin-book-form-description" className="border-slate-700 bg-[#0D1527] text-sm" />
+            <Textarea value={form.description} onChange={(e) => set("description", e.target.value)} rows={3} data-testid="admin-book-form-description" className="border-border bg-background text-sm" />
           </FieldWrap>
           <div className="flex flex-wrap items-center gap-5">
             <label className="flex items-center gap-2 text-sm text-foreground" data-testid="admin-book-form-featured-label">
@@ -621,13 +621,13 @@ function BookFormDialog({
                 accept="image/jpeg,image/png,image/webp"
                 onChange={(e) => setCover(e.target.files?.[0] ?? null)}
                 data-testid="admin-book-form-cover"
-                className="text-xs text-muted-foreground file:mr-3 file:rounded-md file:border-0 file:bg-amber-500/20 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-amber-300"
+                className="text-xs text-muted-foreground file:mr-3 file:rounded-md file:border-0 file:bg-primary/20 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-primary"
               />
             </label>
           </div>
           <div className="flex items-center justify-between gap-2 pt-2">
             {errors && Object.keys(errors).length > 0 ? (
-              <p className="flex items-center gap-1.5 text-xs text-red-400"><AlertTriangle className="h-3.5 w-3.5" aria-hidden /> Fix the highlighted fields</p>
+              <p className="flex items-center gap-1.5 text-xs text-red-600"><AlertTriangle className="h-3.5 w-3.5" aria-hidden /> Fix the highlighted fields</p>
             ) : <span />}
             <div className="flex gap-2">
               <Button type="button" variant="ghost" onClick={onClose} data-testid="admin-book-form-cancel">Cancel</Button>
@@ -651,7 +651,7 @@ function FieldWrap({ label, error, children }: { label: string; error?: string; 
     <div className="space-y-1.5">
       <Label className="text-xs uppercase tracking-wider text-muted-foreground">{label}</Label>
       {children}
-      {error && <p className="text-xs text-red-400">{error}</p>}
+      {error && <p className="text-xs text-red-600">{error}</p>}
     </div>
   );
 }

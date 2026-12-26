@@ -1,3 +1,4 @@
+import { BRAND } from "@/lib/brand";
 import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowRight, BookMarked, BookOpen, Building2, LibraryBig, ScanSearch, Send, UserCheck } from "lucide-react";
@@ -55,22 +56,22 @@ export default function Home() {
   return (
     <div className="relative">
       {/* ---------- HERO ---------- */}
-      <section className="relative overflow-hidden border-b border-slate-800/60">
+      <section className="relative overflow-hidden border-b border-border">
         <div className="absolute inset-0" aria-hidden>
-          <img src="/library.jpg" alt="" className="h-full w-full object-cover" loading="eager" />
-          <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(11,17,32,0.92)_0%,rgba(11,17,32,0.85)_60%,rgba(11,17,32,0.98)_100%)]" />
+          <img src={BRAND.library} alt="" className="h-full w-full object-cover" loading="eager" />
+          <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(251,245,236,0.92)_0%,rgba(251,245,236,0.85)_60%,rgba(251,245,236,0.98)_100%)]" />
         </div>
 
         <div className="relative mx-auto grid max-w-7xl gap-10 px-4 pb-16 pt-14 sm:px-6 lg:grid-cols-12 lg:pb-24 lg:pt-20">
           <div className="lg:col-span-7">
-            <p className="inline-flex items-center gap-2 rounded-full border border-amber-500/25 bg-amber-500/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-amber-300">
+            <p className="inline-flex items-center gap-2 rounded-full border border-primary/25 bg-primary/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-primary">
               <Building2 className="h-3.5 w-3.5" aria-hidden />
               Ramachandra College of Engineering · Central Library
             </p>
             <h1 className="mt-5 max-w-2xl font-heading text-4xl font-semibold leading-[1.15] tracking-tight text-foreground sm:text-5xl">
               Every Great Idea Begins With Knowledge.
             </h1>
-            <p className="mt-5 max-w-xl text-base leading-relaxed text-slate-300">
+            <p className="mt-5 max-w-xl text-base leading-relaxed text-foreground/80">
               Explore an extensive academic collection, discover valuable resources and manage your
               learning journey through the RCE Digital Library.
             </p>
@@ -78,7 +79,7 @@ export default function Home() {
               <Button
                 render={<Link to="/discover" />}
                 data-testid="hero-explore-button"
-                className="font-semibold shadow-[0_10px_30px_-10px_rgba(245,158,11,0.7)]"
+                className="font-semibold shadow-[0_10px_30px_-10px_rgba(181,98,15,0.7)]"
               >
                 Explore Collection
                 <ArrowRight className="ml-1.5 h-4 w-4" aria-hidden />
@@ -87,7 +88,7 @@ export default function Home() {
                 render={<Link to={me ? (me.role === "admin" ? "/admin" : "/dashboard") : "/login"} />}
                 variant="outline"
                 data-testid="hero-portal-button"
-                className="border-slate-600/70 bg-slate-900/40 font-semibold text-foreground backdrop-blur hover:border-amber-500/50 hover:text-amber-300"
+                className="border-border bg-card/40 font-semibold text-foreground backdrop-blur hover:border-primary/50 hover:text-primary/80"
               >
                 {me ? (me.role === "admin" ? "Librarian Console" : "Student Portal") : "Student Portal"}
               </Button>
@@ -98,12 +99,12 @@ export default function Home() {
                 <div
                   key={tile.label}
                   data-testid={tile.testid}
-                  className="rounded-lg border border-slate-700/60 bg-slate-900/60 px-3 py-3 backdrop-blur"
+                  className="rounded-lg border border-border bg-card/60 px-3 py-3 backdrop-blur"
                 >
-                  <dd className="font-mono text-xl font-semibold text-amber-300">
+                  <dd className="font-mono text-xl font-semibold text-primary">
                     {tile.value === undefined ? "—" : tile.value.toLocaleString("en-IN")}
                   </dd>
-                  <dt className="mt-0.5 text-[11px] font-medium uppercase tracking-wider text-slate-400">
+                  <dt className="mt-0.5 text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
                     {tile.label}
                   </dt>
                 </div>
@@ -116,9 +117,9 @@ export default function Home() {
             {spotlight ? (
               <article
                 data-testid="featured-spotlight-card"
-                className="group relative rounded-2xl border border-amber-500/20 bg-slate-900/70 p-6 backdrop-blur transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-1"
+                className="group relative rounded-2xl border border-primary/20 bg-card/70 p-6 backdrop-blur transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-1"
               >
-                <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-amber-400/90">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-primary">
                   Featured this week
                 </p>
                 <div className="mt-4 flex gap-5">
@@ -127,7 +128,7 @@ export default function Home() {
                   </Link>
                   <div className="min-w-0">
                     <Link to={`/books/${spotlight.id}`}>
-                      <h2 className="font-heading text-lg font-semibold leading-snug text-foreground hover:text-amber-300">
+                      <h2 className="font-heading text-lg font-semibold leading-snug text-foreground hover:text-primary/80">
                         {spotlight.title}
                       </h2>
                     </Link>
@@ -135,21 +136,21 @@ export default function Home() {
                     <div className="mt-3">
                       <AvailabilityBadge available={spotlight.available_copies} total={spotlight.total_copies} />
                     </div>
-                    <p className="mt-3 inline-flex items-center gap-1.5 font-mono text-[11px] text-slate-400">
+                    <p className="mt-3 inline-flex items-center gap-1.5 font-mono text-[11px] text-muted-foreground">
                       {spotlight.floor} · Rack {spotlight.rack_number} · Shelf {spotlight.shelf_number}
                     </p>
                   </div>
                 </div>
                 <Link
                   to={`/books/${spotlight.id}`}
-                  className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-amber-300 hover:text-amber-200"
+                  className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:text-primary/80"
                   data-testid="spotlight-view-button"
                 >
                   View details <ArrowRight className="h-3.5 w-3.5" aria-hidden />
                 </Link>
               </article>
             ) : (
-              <div className="h-64 animate-pulse rounded-2xl border border-slate-800 bg-slate-900/50" />
+              <div className="h-64 animate-pulse rounded-2xl border border-border bg-card/50" />
             )}
           </div>
         </div>
@@ -181,35 +182,35 @@ export default function Home() {
               key={cat.slug}
               to={`/discover?category=${cat.slug}`}
               data-testid={`home-category-card-${cat.slug}`}
-              className="group rounded-xl border border-slate-800/80 bg-card p-5 transition-[transform,border-color,box-shadow] duration-300 hover:-translate-y-1 hover:border-amber-500/30"
+              className="group rounded-xl border border-border bg-card p-5 transition-[transform,border-color,box-shadow] duration-300 hover:-translate-y-1 hover:border-primary/30"
             >
               <span className="flex items-center gap-2">
                 <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: cat.color }} aria-hidden />
-                <span className="font-heading text-base font-semibold text-foreground group-hover:text-amber-300">
+                <span className="font-heading text-base font-semibold text-foreground group-hover:text-primary/80">
                   {cat.name}
                 </span>
               </span>
               <p className="mt-2 line-clamp-2 text-sm text-muted-foreground">{cat.description}</p>
-              <p className="mt-3 font-mono text-xs text-slate-400">{cat.book_count} titles</p>
+              <p className="mt-3 font-mono text-xs text-muted-foreground">{cat.book_count} titles</p>
             </Link>
           ))}
         </div>
       </Section>
 
       {/* ---------- HOW IT WORKS ---------- */}
-      <section className="border-y border-slate-800/60 bg-[#0D1527]/60">
+      <section className="border-y border-border bg-secondary/60">
         <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-amber-400/90">How the digital library works</p>
+          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-primary">How the digital library works</p>
           <h2 className="mt-2 font-heading text-3xl font-semibold tracking-tight text-foreground">
             From search to shelf in four steps
           </h2>
           <ol className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
             {STEPS.map((step, i) => (
-              <li key={step.title} className="relative rounded-xl border border-slate-800/80 bg-card p-5">
-                <span className="absolute right-4 top-4 font-mono text-3xl font-semibold text-slate-700/70">
+              <li key={step.title} className="relative rounded-xl border border-border bg-card p-5">
+                <span className="absolute right-4 top-4 font-mono text-3xl font-semibold text-primary/20">
                   {String(i + 1).padStart(2, "0")}
                 </span>
-                <step.icon className="h-6 w-6 text-amber-400" aria-hidden />
+                <step.icon className="h-6 w-6 text-primary" aria-hidden />
                 <p className="mt-3 font-heading text-base font-semibold text-foreground">{step.title}</p>
                 <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{step.text}</p>
               </li>
@@ -222,7 +223,7 @@ export default function Home() {
       <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6">
         <div className="grid items-center gap-10 lg:grid-cols-2">
           <div>
-            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-amber-400/90">Inside the library</p>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-primary">Inside the library</p>
             <h2 className="mt-2 font-heading text-3xl font-semibold tracking-tight text-foreground">
               A knowledge sanctuary for every engineer at RCE
             </h2>
@@ -236,22 +237,22 @@ export default function Home() {
               <Button render={<Link to="/about" />} variant="outline" className="font-semibold" data-testid="home-about-button">
                 About the Library
               </Button>
-              <Button render={<Link to="/register" />} variant="ghost" className="font-semibold text-amber-300 hover:text-amber-200" data-testid="home-register-button">
+              <Button render={<Link to="/register" />} variant="ghost" className="font-semibold text-primary hover:text-primary/80" data-testid="home-register-button">
                 Create your student account <ArrowRight className="ml-1 h-4 w-4" aria-hidden />
               </Button>
             </div>
           </div>
-          <div className="relative overflow-hidden rounded-2xl border border-slate-800/80">
+          <div className="relative overflow-hidden rounded-2xl border border-border">
             <img
-              src="https://images.unsplash.com/photo-1521587760476-6c12a4b040da?q=80&w=1200&auto=format&fit=crop"
+              src={BRAND.library}
               alt="Students reading in a university library"
               className="h-72 w-full object-cover opacity-80 lg:h-80"
               loading="lazy"
             />
-            <div className="absolute inset-0 bg-[#0B1120]/40" aria-hidden />
-            <div className="absolute bottom-4 left-4 flex items-center gap-2 rounded-lg border border-slate-700/60 bg-[#0B1120]/85 px-3 py-2 backdrop-blur">
-              <LibraryBig className="h-4 w-4 text-amber-400" aria-hidden />
-              <span className="font-mono text-xs text-slate-200">
+            <div className="absolute inset-0 bg-background/40" aria-hidden />
+            <div className="absolute bottom-4 left-4 flex items-center gap-2 rounded-lg border border-border bg-background/85 px-3 py-2 backdrop-blur">
+              <LibraryBig className="h-4 w-4 text-primary" aria-hidden />
+              <span className="font-mono text-xs text-foreground">
                 {stats ? `${stats.total_copies.toLocaleString("en-IN")} copies on the shelves` : "Loading collection…"}
               </span>
             </div>
@@ -279,10 +280,10 @@ function Section({
     <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6" data-testid={testid}>
       <div className="mb-8 flex items-end justify-between gap-4">
         <div>
-          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-amber-400/90">{eyebrow}</p>
+          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-primary">{eyebrow}</p>
           <h2 className="mt-2 font-heading text-3xl font-semibold tracking-tight text-foreground">{title}</h2>
         </div>
-        <Link to={href} className="group hidden items-center gap-1.5 text-sm font-semibold text-amber-300 hover:text-amber-200 sm:inline-flex">
+        <Link to={href} className="group hidden items-center gap-1.5 text-sm font-semibold text-primary hover:text-primary/80 sm:inline-flex">
           Browse all <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden />
         </Link>
       </div>

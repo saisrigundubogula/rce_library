@@ -1,3 +1,4 @@
+import { BRAND } from "@/lib/brand";
 import { useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
@@ -24,7 +25,8 @@ export default function Login() {
     setSubmitting(true);
     try {
       const user = await login(identifier.trim(), password);
-      toast.success(`Welcome back, ${user.full_name.split(" ")[0]}!`);
+      const first = user.full_name.split(" ")[0];
+      toast.success(`Welcome back, ${first.replace(".", "").length <= 2 ? user.full_name : first}!`);
       const next = params.get("next");
       navigate(next && next.startsWith("/") ? next : user.role === "admin" ? "/admin" : "/dashboard", { replace: true });
     } catch (err) {
@@ -37,21 +39,21 @@ export default function Login() {
   return (
     <div className="mx-auto grid max-w-7xl gap-10 px-4 py-10 sm:px-6 lg:grid-cols-2 lg:py-16">
       {/* Brand panel */}
-      <section className="relative hidden overflow-hidden rounded-2xl border border-slate-800/80 lg:block">
-        <img src="/library.jpg" alt="" className="absolute inset-0 h-full w-full object-cover" aria-hidden />
-        <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(11,17,32,0.88)_0%,rgba(11,17,32,0.72)_50%,rgba(11,17,32,0.95)_100%)]" aria-hidden />
+      <section className="relative hidden overflow-hidden rounded-2xl border border-border lg:block">
+        <img src={BRAND.library} alt="" className="absolute inset-0 h-full w-full object-cover" aria-hidden />
+        <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(251,245,236,0.88)_0%,rgba(11,17,32,0.72)_50%,rgba(251,245,236,0.95)_100%)]" aria-hidden />
         <div className="relative flex h-full flex-col justify-between p-10">
           <div>
-            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-amber-400/90">Student portal</p>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-primary">Student portal</p>
             <h2 className="mt-3 max-w-sm font-heading text-3xl font-semibold leading-tight text-foreground">
               Your whole library, one login away.
             </h2>
-            <p className="mt-3 max-w-sm text-sm leading-relaxed text-slate-300">
+            <p className="mt-3 max-w-sm text-sm leading-relaxed text-foreground/80">
               Request books, follow due dates and keep your entire borrowing history in one calm,
               organised place.
             </p>
           </div>
-          <ul className="mt-10 space-y-3 text-sm text-slate-300">
+          <ul className="mt-10 space-y-3 text-sm text-foreground/80">
             {[
               [BookOpen, "Live availability across the full catalogue"],
               [CheckCircle2, "Track approvals, due dates and returns"],
@@ -60,7 +62,7 @@ export default function Login() {
               const I = Icon as typeof BookOpen;
               return (
                 <li key={text as string} className="flex items-center gap-2.5">
-                  <I className="h-4 w-4 shrink-0 text-amber-400" aria-hidden />
+                  <I className="h-4 w-4 shrink-0 text-primary" aria-hidden />
                   {text as string}
                 </li>
               );
@@ -75,7 +77,7 @@ export default function Login() {
           <h1 className="font-heading text-3xl font-semibold tracking-tight text-foreground">Sign in</h1>
           <p className="mt-2 text-sm text-muted-foreground">
             New here?{" "}
-            <Link to="/register" className="font-semibold text-amber-300 hover:text-amber-200" data-testid="login-register-link">
+            <Link to="/register" className="font-semibold text-primary hover:text-primary/80" data-testid="login-register-link">
               Create your student account
             </Link>
           </p>
@@ -90,7 +92,7 @@ export default function Login() {
                 placeholder="ananya.sharma@rce.edu.in or 22RCE0512"
                 autoComplete="username"
                 data-testid="login-identifier-input"
-                className="h-11 border-slate-700/80 bg-[#0D1527]"
+                className="h-11 border-border bg-background"
               />
             </div>
             <div className="space-y-2">
@@ -103,7 +105,7 @@ export default function Login() {
                 placeholder="Your library password"
                 autoComplete="current-password"
                 data-testid="login-password-input"
-                className="h-11 border-slate-700/80 bg-[#0D1527]"
+                className="h-11 border-border bg-background"
               />
             </div>
             <Button type="submit" disabled={submitting} className="h-11 w-full font-semibold" data-testid="login-submit-button">
@@ -111,13 +113,13 @@ export default function Login() {
             </Button>
           </form>
 
-          <div className="mt-8 rounded-xl border border-dashed border-slate-700/80 p-4" data-testid="login-demo-credentials">
-            <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-amber-400/90">
+          <div className="mt-8 rounded-xl border border-dashed border-border p-4" data-testid="login-demo-credentials">
+            <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-primary">
               <GraduationCap className="h-4 w-4" aria-hidden /> Demo access for reviewers
             </p>
             <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
-              Student — <span className="font-mono text-slate-300">22RCE0512 / Student@123</span> ·
-              Librarian — <span className="font-mono text-slate-300">librarian@rce.edu.in / Librarian@123</span>
+              Student — <span className="font-mono text-foreground/80">22RCE0512 / Student@123</span> ·
+              Librarian — <span className="font-mono text-foreground/80">librarian@rce.edu.in / Librarian@123</span>
             </p>
             <div className="mt-3 flex gap-2">
               <Button

@@ -21,7 +21,7 @@ export default function About() {
   return (
     <div className="relative">
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-amber-400/90">About</p>
+        <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-primary">About</p>
         <h1 className="mt-2 max-w-3xl font-heading text-3xl font-semibold leading-tight tracking-tight text-foreground sm:text-4xl">
           The central library of Ramachandra College of Engineering
         </h1>
@@ -40,9 +40,9 @@ export default function About() {
         </div>
 
         <div className="mt-12 grid gap-6 lg:grid-cols-3">
-          <section className="rounded-2xl border border-slate-800/80 bg-card p-6 lg:col-span-2" data-testid="about-rules-card">
+          <section className="rounded-2xl border border-border bg-card p-6 lg:col-span-2" data-testid="about-rules-card">
             <h2 className="font-heading text-xl font-semibold text-foreground">Borrowing rules, plainly stated</h2>
-            <dl className="mt-5 divide-y divide-slate-800/70">
+            <dl className="mt-5 divide-y divide-border">
               {RULES.map(([term, value]) => (
                 <div key={term} className="flex flex-wrap items-baseline justify-between gap-2 py-3">
                   <dt className="text-sm font-semibold text-foreground">{term}</dt>
@@ -53,32 +53,32 @@ export default function About() {
           </section>
 
           <div className="space-y-6">
-            <section className="rounded-2xl border border-slate-800/80 bg-card p-6" data-testid="about-hours-card">
+            <section className="rounded-2xl border border-border bg-card p-6" data-testid="about-hours-card">
               <h2 className="inline-flex items-center gap-2 font-heading text-lg font-semibold text-foreground">
-                <Clock className="h-4.5 w-4.5 text-amber-400" aria-hidden /> Opening hours
+                <Clock className="h-4.5 w-4.5 text-primary" aria-hidden /> Opening hours
               </h2>
               <dl className="mt-4 space-y-2">
                 {HOURS.map(([day, time]) => (
                   <div key={day} className="flex items-center justify-between text-sm">
                     <dt className="text-muted-foreground">{day}</dt>
-                    <dd className="font-mono text-slate-200">{time}</dd>
+                    <dd className="font-mono text-foreground">{time}</dd>
                   </div>
                 ))}
               </dl>
             </section>
 
-            <section className="rounded-2xl border border-slate-800/80 bg-card p-6" data-testid="about-contact-card">
+            <section className="rounded-2xl border border-border bg-card p-6" data-testid="about-contact-card">
               <h2 className="font-heading text-lg font-semibold text-foreground">Reach the library desk</h2>
               <ul className="mt-4 space-y-3 text-sm text-muted-foreground">
                 <li className="flex items-start gap-2.5">
-                  <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" aria-hidden />
+                  <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden />
                   Ramachandra College of Engineering, Eluru — 534007, Andhra Pradesh, India
                 </li>
                 <li className="flex items-center gap-2.5">
-                  <Mail className="h-4 w-4 shrink-0 text-amber-400" aria-hidden /> library@rce.edu.in
+                  <Mail className="h-4 w-4 shrink-0 text-primary" aria-hidden /> library@rce.edu.in
                 </li>
                 <li className="flex items-center gap-2.5">
-                  <Phone className="h-4 w-4 shrink-0 text-amber-400" aria-hidden /> +91 8812 200 000
+                  <Phone className="h-4 w-4 shrink-0 text-primary" aria-hidden /> +91 8812 200 000
                 </li>
               </ul>
               <Button render={<Link to="/feedback" />} variant="outline" className="mt-5 w-full font-semibold" data-testid="about-feedback-button">

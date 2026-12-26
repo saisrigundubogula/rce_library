@@ -14,17 +14,17 @@ from lib.security import hash_password
 from models.models import new_id, utcnow
 
 CATEGORIES = [
-    {"slug": "computer-science", "name": "Computer Science", "color": "#38BDF8",
+    {"slug": "computer-science", "name": "Computer Science", "color": "#1B8BC7",
      "description": "Programming, algorithms, AI, networks and everything that runs the digital world."},
-    {"slug": "mathematics", "name": "Mathematics", "color": "#34D399",
+    {"slug": "mathematics", "name": "Mathematics", "color": "#2F855A",
      "description": "Engineering mathematics, statistics, discrete structures and numerical methods."},
-    {"slug": "electronics", "name": "Electronics", "color": "#F59E0B",
+    {"slug": "electronics", "name": "Electronics", "color": "#D47F1E",
      "description": "Circuits, signals, VLSI, embedded systems and communication engineering."},
-    {"slug": "mechanical", "name": "Mechanical Engineering", "color": "#FB923C",
+    {"slug": "mechanical", "name": "Mechanical Engineering", "color": "#C8102E",
      "description": "Thermodynamics, fluid mechanics, machine design and manufacturing."},
     {"slug": "civil", "name": "Civil Engineering", "color": "#0D9488",
      "description": "Structures, concrete technology, surveying and geotechnical engineering."},
-    {"slug": "general", "name": "General Knowledge", "color": "#A78BFA",
+    {"slug": "general", "name": "General Knowledge", "color": "#7C5CB8",
      "description": "Biographies, communication skills, aptitude and books beyond the syllabus."},
 ]
 

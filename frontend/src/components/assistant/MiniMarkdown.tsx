@@ -6,7 +6,7 @@ function renderInline(text: string, keyBase: string) {
   const parts = text.split(/(\*\*[^*]+\*\*)/g);
   return parts.map((part, i) =>
     part.startsWith("**") && part.endsWith("**") && part.length > 4 ? (
-      <strong key={`${keyBase}-${i}`} className="font-semibold text-amber-200">
+      <strong key={`${keyBase}-${i}`} className="font-semibold text-primary">
         {part.slice(2, -2)}
       </strong>
     ) : (
@@ -26,7 +26,7 @@ export function MiniMarkdown({ text }: { text: string }) {
       <ul key={key} className="my-1.5 space-y-1">
         {bullets.map((b, i) => (
           <li key={i} className="flex gap-2" style={{ paddingLeft: b.depth * 12 }}>
-            <span aria-hidden className="mt-[0.55em] h-1 w-1 shrink-0 rounded-full bg-amber-400/80" />
+            <span aria-hidden className="mt-[0.55em] h-1 w-1 shrink-0 rounded-full bg-primary/80" />
             <span>{renderInline(b.text, `${key}-${i}`)}</span>
           </li>
         ))}

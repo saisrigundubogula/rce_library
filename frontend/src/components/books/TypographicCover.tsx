@@ -14,14 +14,14 @@ export function TypographicCover({
     <div
       data-testid="typographic-book-cover"
       className={cn(
-        "relative flex aspect-[2/3] w-full flex-col justify-between overflow-hidden rounded-md border border-slate-700/60 bg-[#0E1830] p-4 text-left",
+        "relative flex aspect-[2/3] w-full flex-col justify-between overflow-hidden rounded-md border border-black/10 bg-[#33302C] shadow-[inset_-6px_0_10px_-6px_rgba(0,0,0,0.5)] p-4 text-left",
         className,
       )}
     >
       <span
         aria-hidden
         className="absolute inset-y-0 left-0 w-1.5"
-        style={{ backgroundColor: CATEGORY_COLORS[book.category] ?? "#F59E0B" }}
+        style={{ backgroundColor: CATEGORY_COLORS[book.category] ?? "#D47F1E" }}
       />
       <span
         aria-hidden
@@ -32,17 +32,17 @@ export function TypographicCover({
       <div className="pl-2">
         <p
           className="text-[10px] font-semibold uppercase tracking-[0.18em]"
-          style={{ color: CATEGORY_COLORS[book.category] ?? "#F59E0B" }}
+          style={{ color: CATEGORY_COLORS[book.category] ?? "#D47F1E" }}
         >
           {book.category_name || "RCE Library"}
         </p>
-        <p className="mt-2 line-clamp-4 font-heading text-lg font-semibold leading-snug text-slate-50">
+        <p className="mt-2 line-clamp-4 font-heading text-lg font-semibold leading-snug text-[#FBF5EC]">
           {book.title}
         </p>
-        <p className="mt-2 line-clamp-2 text-xs text-slate-400">{book.author}</p>
+        <p className="mt-2 line-clamp-2 text-xs text-[#D8CFC3]">{book.author}</p>
       </div>
       <div className="pl-2">
-        <p className="font-mono text-[10px] uppercase tracking-widest text-slate-500">
+        <p className="font-mono text-[10px] uppercase tracking-widest text-[#FBF5EC]0">
           {book.book_code || "RCE Library"}
         </p>
       </div>
@@ -51,12 +51,12 @@ export function TypographicCover({
 }
 
 export const CATEGORY_COLORS: Record<string, string> = {
-  "computer-science": "#38BDF8",
-  mathematics: "#34D399",
-  electronics: "#F59E0B",
-  mechanical: "#FB923C",
+  "computer-science": "#1B8BC7",
+  mathematics: "#2F855A",
+  electronics: "#D47F1E",
+  mechanical: "#C8102E",
   civil: "#0D9488",
-  general: "#A78BFA",
+  general: "#7C5CB8",
 };
 
 export function BookCoverImage({ book, className }: { book: Book; className?: string }) {

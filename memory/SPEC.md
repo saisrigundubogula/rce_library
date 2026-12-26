@@ -2,8 +2,16 @@
 
 ## What it is
 College digital library platform for Ramachandra College of Engineering (RCE), Eluru.
-Tagline: "Discover Knowledge. Explore Possibilities." Dark "Midnight Academy & Warm Bronze Gold"
-theme (Lora serif headings, Plus Jakarta Sans body, JetBrains Mono for numbers/ids). Site default is dark.
+Tagline: "Discover Knowledge. Explore Possibilities." LIGHT brand theme sampled from the official
+RCE logo: cream ground #FBF5EC, charcoal #2B2A28/#3A3A3A, burnt orange (primary #B5620F, brand
+#D47F1E), gear blue #1B8BC7, AUTONOMOUS red #C8102E. Lora serif headings, Plus Jakarta Sans body,
+JetBrains Mono for numbers/ids. Book covers without uploads render as charcoal "bound book" art.
+
+## Brand assets
+- Official logo + library photo were uploaded by the user and made PUBLIC asset URLs; they live in
+  `frontend/src/lib/brand.ts` (BRAND.logo, BRAND.library). Do NOT copy them into public/.
+- Header/footer show the logo in a square frame with a proportional object-cover zoom (no distortion).
+- library photo = hero + login backdrop under a ~85–98% cream scrim, and the About-teaser image.
 
 ## Stack reality
 - FastAPI + MongoDB (motor) backend on :8001, Vite + React 19 + TS + Tailwind v4 + shadcn/ui on :3000 (/api proxied).
@@ -68,6 +76,3 @@ notifications. Never drops anything.
 - User's own Supabase keys not provided → app runs on MongoDB; migration kit documented.
 - User's own Gemini key not yet saved → assistant runs on the platform universal key until
   GEMINI_API_KEY is added via the secrets card.
-- User's real logo (Ramachandra_College_of_Engineering.jpg) + library photo (library.jpg) not yet
-  uploaded; tasteful generated placeholders live at frontend/public/ with the exact same filenames —
-  drop-in replacement, no code change.

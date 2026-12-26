@@ -1,3 +1,4 @@
+import { BRAND } from "@/lib/brand";
 import { useEffect, useState } from "react";
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import { LayoutDashboard, LogOut, Menu, MessagesSquare, Search } from "lucide-react";
@@ -42,20 +43,22 @@ export function SiteHeader() {
   };
 
   return (
-    <header className="fixed inset-x-0 top-0 z-50 border-b border-amber-500/15 bg-[#0B1120]/85 backdrop-blur-xl">
+    <header className="fixed inset-x-0 top-0 z-50 border-b border-primary/15 bg-background/85 backdrop-blur-xl">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6">
         <Link to="/" className="flex min-w-0 items-center gap-3" data-testid="header-brand-link">
-          <img
-            src="/Ramachandra_College_of_Engineering.jpg"
-            alt="Ramachandra College of Engineering crest"
-            className="h-11 w-auto object-contain"
-            data-testid="header-college-logo"
-          />
+          <span className="block h-12 w-12 shrink-0 overflow-hidden rounded-lg border border-border bg-[#FBF5EC] shadow-sm">
+            <img
+              src={BRAND.logo}
+              alt="Ramachandra College of Engineering logo"
+              className="h-full w-full scale-[1.32] object-cover"
+              data-testid="header-college-logo"
+            />
+          </span>
           <span className="min-w-0 leading-tight">
             <span className="block truncate font-heading text-[15px] font-bold tracking-wide text-foreground">
               RCE DIGITAL LIBRARY
             </span>
-            <span className="block truncate text-[10px] font-medium uppercase tracking-[0.16em] text-amber-400/90">
+            <span className="block truncate text-[10px] font-semibold uppercase tracking-[0.16em] text-primary">
               Ramachandra College of Engineering
             </span>
           </span>
@@ -70,7 +73,7 @@ export function SiteHeader() {
               data-testid={link.testid}
               className={({ isActive }) =>
                 `rounded-md px-3 py-2 text-sm font-medium transition-colors ${
-                  isActive ? "text-amber-300" : "text-slate-300 hover:text-foreground"
+                  isActive ? "text-primary" : "text-foreground/80 hover:text-foreground"
                 }`
               }
             >
@@ -81,7 +84,7 @@ export function SiteHeader() {
             type="button"
             onClick={openAssistant}
             data-testid="nav-assistant-button"
-            className="inline-flex items-center gap-1.5 rounded-md px-3 py-2 text-sm font-medium text-slate-300 transition-colors hover:text-amber-300"
+            className="inline-flex items-center gap-1.5 rounded-md px-3 py-2 text-sm font-medium text-foreground/80 transition-colors hover:text-primary/80"
           >
             <MessagesSquare className="h-4 w-4" aria-hidden />
             AI Assistant
@@ -94,7 +97,7 @@ export function SiteHeader() {
               <DropdownMenuTrigger
                 render={
                   <Button variant="outline" size="sm" className="gap-2" data-testid="header-account-button">
-                    <span className="flex h-6 w-6 items-center justify-center rounded-full bg-amber-500/20 font-mono text-[10px] font-bold text-amber-300">
+                    <span className="flex h-6 w-6 items-center justify-center rounded-full bg-primary/20 font-mono text-[10px] font-bold text-primary">
                       {me.full_name.slice(0, 1)}
                     </span>
                     <span className="hidden max-w-28 truncate sm:inline">{displayName(me.full_name)}</span>
@@ -150,7 +153,7 @@ export function SiteHeader() {
                 </Button>
               }
             />
-            <SheetContent side="right" className="w-72 border-slate-800 bg-[#0B1120]">
+            <SheetContent side="right" className="w-72 border-border bg-background">
               <SheetTitle className="font-heading text-foreground">RCE Digital Library</SheetTitle>
               <nav className="mt-6 flex flex-col gap-1" aria-label="Mobile">
                 {NAV_LINKS.map((link) => (
@@ -161,7 +164,7 @@ export function SiteHeader() {
                     data-testid={`mobile-${link.testid}`}
                     className={({ isActive }) =>
                       `rounded-md px-3 py-2.5 text-sm font-medium ${
-                        isActive ? "bg-amber-500/10 text-amber-300" : "text-slate-300"
+                        isActive ? "bg-primary/10 text-primary" : "text-foreground/80"
                       }`
                     }
                   >
@@ -172,7 +175,7 @@ export function SiteHeader() {
                   type="button"
                   onClick={openAssistant}
                   data-testid="mobile-nav-assistant-button"
-                  className="rounded-md px-3 py-2.5 text-left text-sm font-medium text-slate-300"
+                  className="rounded-md px-3 py-2.5 text-left text-sm font-medium text-foreground/80"
                 >
                   AI Assistant
                 </button>
@@ -180,7 +183,7 @@ export function SiteHeader() {
                   <NavLink
                     to={me.role === "admin" ? "/admin" : "/dashboard"}
                     data-testid="mobile-nav-portal-link"
-                    className="rounded-md px-3 py-2.5 text-sm font-medium text-slate-300"
+                    className="rounded-md px-3 py-2.5 text-sm font-medium text-foreground/80"
                   >
                     {me.role === "admin" ? "Librarian Console" : "My Library"}
                   </NavLink>
@@ -188,7 +191,7 @@ export function SiteHeader() {
                   <NavLink
                     to="/login"
                     data-testid="mobile-nav-login-link"
-                    className="mt-2 rounded-md bg-amber-500 px-3 py-2.5 text-center text-sm font-bold text-[#1C1917]"
+                    className="mt-2 rounded-md bg-primary px-3 py-2.5 text-center text-sm font-bold text-primary-foreground"
                   >
                     Student Login
                   </NavLink>
@@ -205,18 +208,21 @@ export function SiteHeader() {
 
 export function SiteFooter() {
   return (
-    <footer className="relative z-10 border-t border-slate-800/80 bg-[#0A0F1D]">
+    <footer className="relative z-10 border-t border-border bg-secondary">
       <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-4">
         <div className="md:col-span-2">
           <div className="flex items-center gap-3">
-            <img
-              src="/Ramachandra_College_of_Engineering.jpg"
-              alt="Ramachandra College of Engineering crest"
-              className="h-12 w-auto object-contain"
-            />
+            <span className="block h-20 w-20 shrink-0 overflow-hidden rounded-xl border border-border bg-[#FBF5EC]">
+              <img
+                src={BRAND.logo}
+                alt="Ramachandra College of Engineering logo"
+                className="h-full w-full scale-110 object-cover"
+                data-testid="footer-college-logo"
+              />
+            </span>
             <div>
               <p className="font-heading text-lg font-bold text-foreground">RCE Digital Library</p>
-              <p className="text-xs uppercase tracking-[0.16em] text-amber-400/90">
+              <p className="text-xs uppercase tracking-[0.16em] text-primary">
                 Discover Knowledge. Explore Possibilities.
               </p>
             </div>
@@ -228,16 +234,16 @@ export function SiteFooter() {
           </p>
         </div>
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-amber-400/90">Explore</p>
+          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-primary">Explore</p>
           <ul className="mt-4 space-y-2 text-sm text-muted-foreground">
-            <li><Link to="/discover" className="hover:text-amber-300" data-testid="footer-discover-link">Discover Books</Link></li>
-            <li><Link to="/categories" className="hover:text-amber-300" data-testid="footer-categories-link">Categories</Link></li>
-            <li><Link to="/feedback" className="hover:text-amber-300" data-testid="footer-feedback-link">Share Feedback</Link></li>
-            <li><Link to="/login" className="hover:text-amber-300" data-testid="footer-login-link">Student Portal</Link></li>
+            <li><Link to="/discover" className="hover:text-primary/80" data-testid="footer-discover-link">Discover Books</Link></li>
+            <li><Link to="/categories" className="hover:text-primary/80" data-testid="footer-categories-link">Categories</Link></li>
+            <li><Link to="/feedback" className="hover:text-primary/80" data-testid="footer-feedback-link">Share Feedback</Link></li>
+            <li><Link to="/login" className="hover:text-primary/80" data-testid="footer-login-link">Student Portal</Link></li>
           </ul>
         </div>
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-amber-400/90">Visit the Library</p>
+          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-primary">Visit the Library</p>
           <ul className="mt-4 space-y-2 text-sm text-muted-foreground">
             <li>Ramachandra College of Engineering</li>
             <li>Eluru, Andhra Pradesh 534007, India</li>
@@ -246,7 +252,7 @@ export function SiteFooter() {
           </ul>
         </div>
       </div>
-      <div className="border-t border-slate-800/60 py-4 text-center text-xs text-muted-foreground">
+      <div className="border-t border-border py-4 text-center text-xs text-muted-foreground">
         © {new Date().getFullYear()} Ramachandra College of Engineering · RCE Digital Library
       </div>
     </footer>
@@ -258,7 +264,7 @@ export function QuickSearchLink() {
     <Link
       to="/discover"
       data-testid="header-quick-search-link"
-      className="hidden items-center gap-2 rounded-md border border-slate-700/80 px-3 py-1.5 text-xs text-muted-foreground transition-colors hover:border-amber-500/40 hover:text-amber-300 md:inline-flex"
+      className="hidden items-center gap-2 rounded-md border border-border px-3 py-1.5 text-xs text-muted-foreground transition-colors hover:border-primary/40 hover:text-primary/80 md:inline-flex"
       aria-label="Search library catalogue"
     >
       <Search className="h-3.5 w-3.5" aria-hidden />
