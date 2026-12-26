@@ -177,6 +177,7 @@ async def seed_users() -> None:
                     "department": u["department"],
                     "year_of_study": u["year_of_study"],
                     "role": u["role"],
+                    "demo": True,  # fictional address: reminder emails go to the test inbox
                     "password_hash": hash_password(u["password"]),
                     "created_at": utcnow(),
                 }

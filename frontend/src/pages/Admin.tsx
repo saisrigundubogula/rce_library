@@ -18,6 +18,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Textarea } from "@/components/ui/textarea";
 import { StarRating } from "@/components/common/StarRating";
+import { RemindersPanel } from "@/components/admin/RemindersPanel";
 import { PageLoader } from "@/components/common/PageLoader";
 
 const AXIS = { stroke: "#7A6F63", fontSize: 11, fontFamily: "monospace" } as const;
@@ -36,6 +37,10 @@ export default function Admin() {
   const { data: requests } = useQuery({
     queryKey: ["admin-requests", "pending"],
     queryFn: () => apiGet<BorrowRequest[]>("/borrow-requests?status=pending"),
+  });
+  const { data: renewals } = useQuery({
+    queryKey: ["admin-renewals"],
+    queryFn: () => apiGet<BorrowTransaction[]>("/renewals"),
   });
   const { data: activeLoans } = useQuery({
     queryKey: ["admin-transactions", "active"],
@@ -70,6 +75,15 @@ export default function Admin() {
       toast.success("Request declined — the student has been notified");
       setRejectTarget(null);
       setRejectReason("");
+      invalidate();
+    },
+    onError: (err) => toast.error(apiErrorMessage(err)),
+  });
+  const decideRenewal = useMutation({
+    mutationFn: (input: { id: string; approve: boolean }) =>
+      apiPost<BorrowTransaction>(`/transactions/${input.id}/renewal/${input.approve ? "approve" : "reject"}`, input.approve ? undefined : { reason: "" }),
+    onSuccess: (t, input) => {
+      toast.success(input.approve ? `Renewed — new due date ${format(parseISO(t.due_date), "dd MMM yyyy")}` : "Renewal declined — the student has been notified");
       invalidate();
     },
     onError: (err) => toast.error(apiErrorMessage(err)),
@@ -172,15 +186,47 @@ export default function Admin() {
       {/* Management tabs */}
       <Tabs defaultValue="requests" className="mt-10">
         <TabsList className="bg-card" data-testid="admin-tabs">
-          <TabsTrigger value="requests" data-testid="admin-tab-requests">Approval queue ({(requests ?? []).length})</TabsTrigger>
+          <TabsTrigger value="requests" data-testid="admin-tab-requests">Approval queue ({(requests ?? []).length + (renewals ?? []).length})</TabsTrigger>
           <TabsTrigger value="returns" data-testid="admin-tab-returns">Returns ({(activeLoans ?? []).length})</TabsTrigger>
           <TabsTrigger value="inventory" data-testid="admin-tab-inventory">Inventory</TabsTrigger>
           <TabsTrigger value="students" data-testid="admin-tab-students">Students</TabsTrigger>
           <TabsTrigger value="feedback" data-testid="admin-tab-feedback">Feedback</TabsTrigger>
+          <TabsTrigger value="reminders" data-testid="admin-tab-reminders">Reminders</TabsTrigger>
         </TabsList>
+
+        <TabsContent value="reminders" className="mt-4">
+          <RemindersPanel />
+        </TabsContent>
 
         {/* Requests */}
         <TabsContent value="requests" className="mt-4" data-testid="admin-requests-list">
+          {(renewals ?? []).length > 0 && (
+            <div className="mb-6" data-testid="admin-renewals-list">
+              <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.18em] text-primary">Renewal requests</p>
+              <ul className="space-y-3">
+                {(renewals ?? []).map((t) => (
+                  <li key={t.id} data-testid={`admin-renewal-row-${t.id}`} className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-[#1B8BC7]/30 bg-[#1B8BC7]/[0.05] p-4">
+                    <div className="min-w-0">
+                      <p className="font-semibold text-foreground">{t.book_title}</p>
+                      <p className="mt-0.5 text-xs text-muted-foreground">
+                        {t.student_name} · <span className="font-mono">{t.student_ref}</span> · due {format(parseISO(t.due_date), "dd MMM")} → would become{" "}
+                        <span className="font-semibold text-foreground">{format(new Date(parseISO(t.due_date).getTime() + 14 * 86400000), "dd MMM yyyy")}</span>
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <Button size="sm" className="font-semibold" onClick={() => decideRenewal.mutate({ id: t.id, approve: true })} disabled={decideRenewal.isPending} data-testid={`admin-renewal-approve-${t.id}`}>
+                        <Check className="mr-1 h-4 w-4" aria-hidden /> Renew
+                      </Button>
+                      <Button size="sm" variant="outline" className="border-red-600/30 text-red-700 hover:border-red-600/60" onClick={() => decideRenewal.mutate({ id: t.id, approve: false })} disabled={decideRenewal.isPending} data-testid={`admin-renewal-reject-${t.id}`}>
+                        <X className="mr-1 h-4 w-4" aria-hidden /> Decline
+                      </Button>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+              <p className="mb-3 mt-6 text-[11px] font-semibold uppercase tracking-[0.18em] text-primary">Borrowing requests</p>
+            </div>
+          )}
           {(requests ?? []).length === 0 ? (
             <Blank text="The approval queue is empty — every request has been decided." testid="admin-empty-requests" />
           ) : (

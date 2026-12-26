@@ -17,7 +17,7 @@ load_dotenv(ROOT_DIR / '.env')
 
 # MongoDB connection
 from lib.db import client, db, ensure_indexes
-from routers import assistant, auth, books, categories, circulation, feedback, stats
+from routers import assistant, auth, books, categories, circulation, engagement, feedback, reminders, stats
 
 
 # Startup runs before the yield, shutdown after it. Add your own setup/teardown here.
@@ -72,6 +72,8 @@ api_router.include_router(circulation.router)
 api_router.include_router(stats.router)
 api_router.include_router(feedback.router)
 api_router.include_router(assistant.router)
+api_router.include_router(reminders.router)
+api_router.include_router(engagement.router)
 
 # Include the router in the main app
 app.include_router(api_router)

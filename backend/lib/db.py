@@ -54,6 +54,11 @@ INDEXES: dict[str, list[IndexModel]] = {
     "chatbot_conversations": [
         IndexModel([("session_id", ASCENDING), ("created_at", ASCENDING)], name="session_created"),
     ],
+    "reminder_log": [
+        IndexModel([("txn_id", ASCENDING), ("kind", ASCENDING)], name="txn_kind", unique=True),
+    ],
+    "reminder_runs": [IndexModel([("trigger", ASCENDING), ("started_at", DESCENDING)], name="trigger_started")],
+    "cron_runs": [IndexModel([("run_id", ASCENDING)], name="run_id", unique=True)],
 }
 
 

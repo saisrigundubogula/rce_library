@@ -78,6 +78,34 @@ export interface BorrowTransaction {
   due_date: string;
   return_date: string | null;
   status: "active" | "returned";
+  renewed: boolean;
+  renewal_status: "pending" | "approved" | "rejected" | null;
+  renewal_requested_at: string | null;
+  renewal_reason: string | null;
+}
+
+export interface StreakMonth {
+  month: string;
+  label: string;
+  count: number;
+}
+
+export interface Badge {
+  id: string;
+  name: string;
+  description: string;
+  earned: boolean;
+  progress: number;
+  target: number;
+}
+
+export interface Achievements {
+  current_streak: number;
+  best_streak: number;
+  streak_active_this_month: boolean;
+  total_borrowed: number;
+  months: StreakMonth[];
+  badges: Badge[];
 }
 
 export interface Notification {
@@ -155,4 +183,17 @@ export interface FeedbackList {
   items: FeedbackItem[];
   average_rating: number;
   total: number;
+}
+
+export interface ReminderRun {
+  id: string;
+  trigger: "schedule" | "manual";
+  started_at: string;
+  finished_at: string | null;
+  emails_sent: number;
+  items: number;
+  failures: number;
+  deferred: number;
+  last_error: string | null;
+  recipients: string[];
 }

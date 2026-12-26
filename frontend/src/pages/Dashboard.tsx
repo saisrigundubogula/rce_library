@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { differenceInCalendarDays, format, parseISO } from "date-fns";
-import { AlertTriangle, BellOff, CheckCircle2, Info, MailOpen } from "lucide-react";
+import { AlertTriangle, BellOff, CheckCircle2, Info, MailOpen, RefreshCw } from "lucide-react";
+import { ReadingStreak } from "@/components/dashboard/ReadingStreak";
 import { toast } from "sonner";
 import { apiErrorMessage, apiGet, apiPost } from "@/lib/api";
 import { useMe } from "@/lib/session";
@@ -41,6 +42,15 @@ export default function Dashboard() {
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ["my-notifications"] });
       toast.success("All notifications marked as read");
+    },
+    onError: (err) => toast.error(apiErrorMessage(err)),
+  });
+
+  const renew = useMutation({
+    mutationFn: (txnId: string) => apiPost<BorrowTransaction>(`/my/transactions/${txnId}/renew`),
+    onSuccess: (t) => {
+      toast.success("Renewal requested", { description: `The librarian will review “${t.book_title}” shortly.` });
+      void queryClient.invalidateQueries({ queryKey: ["my-transactions"] });
     },
     onError: (err) => toast.error(apiErrorMessage(err)),
   });
@@ -92,6 +102,8 @@ export default function Dashboard() {
         ))}
       </div>
 
+      <ReadingStreak />
+
       <Tabs defaultValue="active" className="mt-8">
         <TabsList className="bg-card" data-testid="dashboard-tabs">
           <TabsTrigger value="active" data-testid="dashboard-tab-active">Books with me ({active.length})</TabsTrigger>
@@ -111,11 +123,13 @@ export default function Dashboard() {
                   <TableHead>Borrowed</TableHead>
                   <TableHead>Due date</TableHead>
                   <TableHead>Status</TableHead>
+                  <TableHead>Renewal</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {active.map((t) => {
                   const status = dueStatus(t.due_date);
+                  const overdue = new Date(t.due_date) < new Date();
                   return (
                     <TableRow key={t.id} data-testid={`dashboard-loan-row-${t.id}`} className="border-border">
                       <TableCell>
@@ -125,6 +139,27 @@ export default function Dashboard() {
                       <TableCell className="text-sm text-muted-foreground">{format(parseISO(t.borrow_date), "dd MMM yyyy")}</TableCell>
                       <TableCell className="text-sm text-muted-foreground">{format(parseISO(t.due_date), "dd MMM yyyy")}</TableCell>
                       <TableCell><span className={`inline-block rounded-full border px-2.5 py-1 text-[11px] font-semibold ${status.tone}`}>{status.label}</span></TableCell>
+                      <TableCell data-testid={`dashboard-renewal-cell-${t.id}`}>
+                        {t.renewal_status === "pending" ? (
+                          <span className="text-xs font-semibold text-primary">Awaiting librarian</span>
+                        ) : t.renewal_status === "approved" ? (
+                          <span className="text-xs font-semibold text-emerald-700">Renewed +14 days</span>
+                        ) : t.renewal_status === "rejected" ? (
+                          <span className="text-xs text-red-700" title={t.renewal_reason ?? ""}>Declined</span>
+                        ) : overdue ? (
+                          <span className="text-xs text-muted-foreground">Return to desk</span>
+                        ) : (
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() => renew.mutate(t.id)}
+                            disabled={renew.isPending}
+                            data-testid={`dashboard-renew-button-${t.id}`}
+                          >
+                            <RefreshCw className="mr-1 h-3.5 w-3.5" aria-hidden /> Renew
+                          </Button>
+                        )}
+                      </TableCell>
                     </TableRow>
                   );
                 })}

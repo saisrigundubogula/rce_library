@@ -174,6 +174,10 @@ class BorrowTransaction(DocModel):
     due_date: datetime
     return_date: Optional[datetime] = None
     status: str = "active"  # active | returned
+    renewed: bool = False
+    renewal_status: Optional[str] = None  # None | pending | approved | rejected
+    renewal_requested_at: Optional[datetime] = None
+    renewal_reason: Optional[str] = None
 
 
 class Notification(DocModel):
@@ -268,6 +272,18 @@ class FeedbackList(DocModel):
 
 # --- AI assistant -----------------------------------------------------------
 
+class ReminderRun(DocModel):
+    id: str = Field(default_factory=new_id)
+    trigger: str  # schedule | manual
+    started_at: datetime = Field(default_factory=utcnow)
+    finished_at: Optional[datetime] = None
+    emails_sent: int = 0
+    items: int = 0
+    failures: int = 0
+    deferred: int = 0
+    last_error: Optional[str] = None
+    recipients: list[str] = Field(default_factory=list)
+
 class ChatRequest(BaseModel):
     message: str = Field(min_length=1, max_length=2000)
     session_id: Optional[str] = None
@@ -275,3 +291,29 @@ class ChatRequest(BaseModel):
 
 class ChatSuggestions(BaseModel):
     suggestions: list[str]
+
+
+# --- reading streaks & badges -----------------------------------------------
+
+class StreakMonth(DocModel):
+    month: str  # YYYY-MM
+    label: str  # e.g. "Jul"
+    count: int
+
+
+class Badge(DocModel):
+    id: str
+    name: str
+    description: str
+    earned: bool
+    progress: int
+    target: int
+
+
+class Achievements(DocModel):
+    current_streak: int
+    best_streak: int
+    streak_active_this_month: bool
+    total_borrowed: int
+    months: list[StreakMonth]
+    badges: list[Badge]

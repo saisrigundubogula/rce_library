@@ -106,6 +106,30 @@ async def read_all_notifications(user: dict = Depends(require_user)):
     return {"ok": True}
 
 
+@router.post("/my/transactions/{txn_id}/renew", response_model=BorrowTransaction)
+async def request_renewal(txn_id: str, user: dict = Depends(require_user)):
+    # Ownership is part of the filter: a student can never touch another student's loan.
+    txn = await db.borrow_transactions.find_one({"id": txn_id, "student_user_id": user["id"]})
+    if not txn:
+        raise HTTPException(status_code=404, detail="Loan not found")
+    if txn["status"] != "active":
+        raise HTTPException(status_code=409, detail="This book has already been returned")
+    if txn.get("renewed") or txn.get("renewal_status") in ("approved", "rejected"):
+        raise HTTPException(status_code=409, detail="Each loan can be renewed only once")
+    if txn.get("renewal_status") == "pending":
+        raise HTTPException(status_code=409, detail="Your renewal request is already with the librarian")
+    if as_utc(txn["due_date"]) < utcnow():
+        raise HTTPException(status_code=409, detail="Overdue books can't be renewed — please return it to the desk")
+    # Guarded update so two quick clicks can't create two requests.
+    res = await db.borrow_transactions.update_one(
+        {"id": txn_id, "status": "active", "renewal_status": {"$in": [None]}, "renewed": {"$ne": True}},
+        {"$set": {"renewal_status": "pending", "renewal_requested_at": utcnow()}},
+    )
+    if res.modified_count == 0:
+        raise HTTPException(status_code=409, detail="Your renewal request is already with the librarian")
+    return _txn(await db.borrow_transactions.find_one({"id": txn_id}))
+
+
 # --- librarian endpoints ----------------------------------------------------
 
 @router.get("/borrow-requests", response_model=list[BorrowRequest])
@@ -213,6 +237,58 @@ async def record_return(txn_id: str, admin: dict = Depends(require_admin)):
     )
     doc = await db.borrow_transactions.find_one({"id": txn_id})
     return _txn(doc)
+
+
+@router.get("/renewals", response_model=list[BorrowTransaction])
+async def pending_renewals(admin: dict = Depends(require_admin)):
+    docs = await db.borrow_transactions.find({"status": "active", "renewal_status": "pending"}).sort("renewal_requested_at", 1).to_list(200)
+    return [_txn(d) for d in docs]
+
+
+@router.post("/transactions/{txn_id}/renewal/approve", response_model=BorrowTransaction)
+async def approve_renewal(txn_id: str, admin: dict = Depends(require_admin)):
+    txn = await db.borrow_transactions.find_one({"id": txn_id})
+    if not txn:
+        raise HTTPException(status_code=404, detail="Loan not found")
+    new_due = as_utc(txn["due_date"]) + timedelta(days=LOAN_DAYS)
+    res = await db.borrow_transactions.update_one(
+        {"id": txn_id, "status": "active", "renewal_status": "pending"},
+        {"$set": {"renewal_status": "approved", "renewed": True, "due_date": new_due}},
+    )
+    if res.modified_count == 0:
+        raise HTTPException(status_code=409, detail="This renewal was already decided")
+    # The new due date deserves a fresh "due soon" reminder: mark the old one superseded (kept as history).
+    await db.reminder_log.update_one(
+        {"txn_id": txn_id, "kind": "due_soon"}, {"$set": {"kind": "due_soon_superseded", "superseded_at": utcnow()}}
+    )
+    await _notify(
+        txn["student_user_id"],
+        "Renewal approved",
+        f"'{txn['book_title']}' is renewed for {LOAN_DAYS} more days — new due date {new_due.strftime('%d %b %Y')}.",
+        "success",
+    )
+    return _txn(await db.borrow_transactions.find_one({"id": txn_id}))
+
+
+@router.post("/transactions/{txn_id}/renewal/reject", response_model=BorrowTransaction)
+async def reject_renewal(txn_id: str, body: RejectBody, admin: dict = Depends(require_admin)):
+    txn = await db.borrow_transactions.find_one({"id": txn_id})
+    if not txn:
+        raise HTTPException(status_code=404, detail="Loan not found")
+    reason = body.reason.strip() or "Another student is waiting for this book"
+    res = await db.borrow_transactions.update_one(
+        {"id": txn_id, "status": "active", "renewal_status": "pending"},
+        {"$set": {"renewal_status": "rejected", "renewal_reason": reason}},
+    )
+    if res.modified_count == 0:
+        raise HTTPException(status_code=409, detail="This renewal was already decided")
+    await _notify(
+        txn["student_user_id"],
+        "Renewal declined",
+        f"Your renewal for '{txn['book_title']}' was declined: {reason}. Please return it by the original due date.",
+        "warning",
+    )
+    return _txn(await db.borrow_transactions.find_one({"id": txn_id}))
 
 
 @router.get("/students", response_model=list[StudentRow])

@@ -72,6 +72,45 @@ upserted with $setOnInsert). 38 real engineering titles, 6 categories, 39 histor
 (6-month analytics trend), 3 active loans (1 overdue), 2 pending requests, 5 feedback entries, sample
 notifications. Never drops anything.
 
+## Real book covers
+- `backend/fetch_covers.py` (idempotent; `--force` refetches) pulls covers from Open Library: by ISBN,
+  then fielded title+author search, then free-text search. Images are uploaded to Emergent Object
+  Storage and referenced by `books.cover_path` → served by `/api/files/covers/{path}` (no hotlinking).
+- 31/38 seeded titles have real covers; 7 Indian-edition titles have no open cover anywhere and keep the
+  charcoal typographic cover. Google Books was tried but its anonymous quota is exhausted (429).
+
+## Due-date reminder emails (Emergent managed email, Resend)
+- `backend/emailer.py` + `backend/email_guard.py` (verbatim from the email skill; `_assert_safe_email`
+  on every send). From name "RCE Digital Library"; no reply-to yet.
+- `backend/routers/reminders.py`: `run_reminders()` finds active loans due within 2 days (`due_soon`)
+  or past due (`overdue`); each (txn, kind) is emailed ONCE (unique index on reminder_log). One email per
+  student per run, max 8 emails/run (provider ~10 per 10 min), extras `deferred` to the next run.
+  Each send also creates an in-app notification. Seeded demo users (`demo: true`, fictional
+  @rce.edu.in addresses) are redirected to delivered@resend.dev.
+- Schedule: `.emergent/crons.yml` → `due-reminders`, `30 3-14 * * *` UTC (hourly 09:00–20:00 IST),
+  POST {{BASE_URL}}/api/cron/reminders with bearer WEBHOOK_CRON_SECRET (backend/.env). Endpoint acks
+  202 immediately (BackgroundTasks), dedupes on X-Webhook-Id in cron_runs (unique).
+- Librarian: Admin → "Reminders" tab: "Send due reminders now" (POST /api/admin/reminders/run, admin
+  only, 60s cooldown → 429) and recent runs (GET /api/admin/reminders).
+
+## One-click renewals
+- Loan fields: `renewed`, `renewal_status` (null|pending|approved|rejected), `renewal_requested_at`,
+  `renewal_reason`. One renewal request per loan, only before the due date (overdue → 409).
+- Student: POST /api/my/transactions/{id}/renew (ownership in the filter → 404 for others' loans;
+  guarded update blocks double-click duplicates). Dashboard "Books with me" → Renewal column.
+- Librarian: GET /api/renewals; POST /api/transactions/{id}/renewal/approve (+14 days on the CURRENT due
+  date, marks the old due_soon reminder log entry `due_soon_superseded` so a fresh reminder can go out)
+  and /renewal/reject (reason default "Another student is waiting for this book"). Both notify the
+  student. Shown at the top of Admin → Approval queue (tab count includes renewals).
+
+## Reading streaks & badges
+- GET /api/my/achievements (student's own data only): streak = consecutive months (APP_TZ,
+  default Asia/Kolkata) with ≥1 borrow; stays alive through the current month until it ends without a
+  borrow. Returns last 6 months of counts + 6 badges with progress: First Chapter (1), Bookworm (10),
+  Scholar (25), Explorer (5 departments), On-Time Reader (15 on-time returns), Half-Year Hero (6-month
+  streak). Rendered by components/dashboard/ReadingStreak.tsx on the student dashboard.
+- Demo student Ananya: 6-month streak, 5/6 badges (Scholar 21/25 in progress).
+
 ## Known pending items
 - User's own Supabase keys not provided → app runs on MongoDB; migration kit documented.
 - User's own Gemini key not yet saved → assistant runs on the platform universal key until
