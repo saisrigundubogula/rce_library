@@ -240,6 +240,7 @@ export function SiteFooter() {
             <li><Link to="/categories" className="hover:text-primary/80" data-testid="footer-categories-link">Categories</Link></li>
             <li><Link to="/feedback" className="hover:text-primary/80" data-testid="footer-feedback-link">Share Feedback</Link></li>
             <li><Link to="/login" className="hover:text-primary/80" data-testid="footer-login-link">Student Portal</Link></li>
+            <li><Link to="/login?as=librarian" className="hover:text-primary/80" data-testid="footer-librarian-login-link">Librarian Login</Link></li>
           </ul>
         </div>
         <div>

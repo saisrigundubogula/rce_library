@@ -124,3 +124,9 @@ notifications. Never drops anything.
 - User's own Supabase keys not provided → app runs on MongoDB; migration kit documented.
 - User's own Gemini key not yet saved → assistant runs on the platform universal key until
   GEMINI_API_KEY is added via the secrets card.
+## Login tabs (Student / Librarian)
+- /login shows two tabs; `/login?as=librarian` opens the Librarian tab (footer "Librarian Login" link and the
+  admin route guard both use it). The tab sends `portal: "student" | "librarian"` to POST /api/auth/login.
+- Backend checks the role AFTER password verification: a librarian on the Student tab (or a student on the
+  Librarian tab) gets 403 with a "please use the X tab" message; wrong password stays a generic 401.
+  `portal` is optional, so a call without it still signs in by role (back-compat).

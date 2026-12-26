@@ -29,8 +29,10 @@ export async function beginSession(user: User): Promise<void> {
   await queryClient.invalidateQueries();
 }
 
-export async function login(identifier: string, password: string): Promise<User> {
-  const res = await apiPost<{ user: User }>("/auth/login", { identifier, password });
+export type LoginPortal = "student" | "librarian";
+
+export async function login(identifier: string, password: string, portal?: LoginPortal): Promise<User> {
+  const res = await apiPost<{ user: User }>("/auth/login", { identifier, password, portal });
   await beginSession(res.user);
   return res.user;
 }

@@ -18,7 +18,7 @@ export function RequireAdmin({ children }: { children: ReactNode }) {
   const location = useLocation();
   if (isLoading) return <PageLoader label="Verifying librarian access…" />;
   if (!me) {
-    return <Navigate to={`/login?next=${encodeURIComponent(location.pathname)}`} replace />;
+    return <Navigate to={`/login?as=librarian&next=${encodeURIComponent(location.pathname)}`} replace />;
   }
   if (me.role !== "admin") {
     return <Navigate to="/dashboard" replace />;

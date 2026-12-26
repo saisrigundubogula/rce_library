@@ -65,6 +65,12 @@ async def login(body: LoginRequest, response: Response):
     doc = await db.users.find_one(query)
     if not doc or not verify_password(body.password, doc.get("password_hash", "")):
         raise HTTPException(status_code=401, detail="Invalid credentials. Check your email/student ID and password")
+    role = doc.get("role", "student")
+    # Checked only after the password is verified, so the tab mismatch never reveals whether an account exists.
+    if body.portal == "student" and role == "admin":
+        raise HTTPException(status_code=403, detail="This is a librarian account. Please use the Librarian login tab")
+    if body.portal == "librarian" and role != "admin":
+        raise HTTPException(status_code=403, detail="This is a student account. Please use the Student login tab")
     token = create_token(doc["id"], doc.get("role", "student"))
     set_session_cookie(response, token)
     return AuthResponse(user=_public(doc))

@@ -6,7 +6,7 @@ frontend/src/lib/types.ts — keep the two in sync in the same edit.
 
 import uuid
 from datetime import datetime, timezone
-from typing import Optional
+from typing import Literal, Optional
 
 from pydantic import BaseModel, EmailStr, Field, model_validator
 
@@ -56,6 +56,8 @@ class RegisterRequest(BaseModel):
 class LoginRequest(BaseModel):
     identifier: str = Field(min_length=3, max_length=200)  # college email or student ID
     password: str = Field(min_length=1, max_length=128)
+    # Which login tab was used. Optional so older clients keep working; when set, the role must match.
+    portal: Optional[Literal["student", "librarian"]] = None
 
 
 class AuthResponse(DocModel):
