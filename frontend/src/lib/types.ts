@@ -217,3 +217,13 @@ export interface ReminderRun {
   last_error: string | null;
   recipients: string[];
 }
+// ---- Password reset (mirrors backend/models/models.py) ----
+export interface ResetTokenStatus {
+  valid: boolean;
+  email_hint: string | null;
+}
+
+export interface MessageResponse {
+  ok: boolean;
+  message: string;
+}

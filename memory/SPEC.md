@@ -130,3 +130,16 @@ notifications. Never drops anything.
 - Backend checks the role AFTER password verification: a librarian on the Student tab (or a student on the
   Librarian tab) gets 403 with a "please use the X tab" message; wrong password stays a generic 401.
   `portal` is optional, so a call without it still signs in by role (back-compat).
+
+## Forgot password (students only)
+- /forgot-password → POST /api/auth/forgot-password {identifier}: ALWAYS the same generic 200 message (no account
+  enumeration). Only role=student gets a link; librarians are told to contact IT. 60 s cooldown per student.
+- Token: secrets.token_urlsafe(32), only its SHA-256 stored in `password_resets` {id,user_id,token_hash,created_at,
+  expires_at(+30 min),used_at}. Emailed via Emergent managed email (demo:true accounts → delivered@resend.dev).
+- Link host: APP_PUBLIC_URL env if set (needed for a custom domain), else forwarded host only if it ends with an
+  Emergent domain; otherwise 503. Never trusts an arbitrary Host header.
+- /reset-password?token= → GET /api/auth/reset-password/check (valid + masked email) and
+  POST /api/auth/reset-password {token,password>=6}: atomically burns the token, sets new hash, burns all other open
+  links for that student. Reuse/expired → 400.
+## Header
+- Signed-out header shows "Librarian" (→ /login?as=librarian) beside "Student Login"; mobile menu has both.

@@ -182,7 +182,18 @@ export default function Login() {
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="password" className="text-foreground">Password</Label>
+              <div className="flex items-center justify-between">
+                <Label htmlFor="password" className="text-foreground">Password</Label>
+                {portal === "student" && (
+                  <Link
+                    to="/forgot-password"
+                    className="text-xs font-semibold text-primary transition-colors duration-200 hover:text-primary/80"
+                    data-testid="login-forgot-password-link"
+                  >
+                    Forgot password?
+                  </Link>
+                )}
+              </div>
               <Input
                 id="password"
                 type="password"

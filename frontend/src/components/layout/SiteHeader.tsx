@@ -135,14 +135,25 @@ export function SiteHeader() {
               </DropdownMenuContent>
             </DropdownMenu>
           ) : (
-            <Button
-              size="sm"
-              render={<Link to="/login" />}
-              className="font-semibold"
-              data-testid="nav-login-button"
-            >
-              Student Login
-            </Button>
+            <div className="flex items-center gap-1.5">
+              <Button
+                size="sm"
+                variant="ghost"
+                render={<Link to="/login?as=librarian" />}
+                className="hidden font-semibold text-foreground/80 hover:text-primary sm:inline-flex"
+                data-testid="nav-librarian-login-button"
+              >
+                Librarian
+              </Button>
+              <Button
+                size="sm"
+                render={<Link to="/login" />}
+                className="font-semibold"
+                data-testid="nav-login-button"
+              >
+                Student Login
+              </Button>
+            </div>
           )}
 
           <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
@@ -188,13 +199,22 @@ export function SiteHeader() {
                     {me.role === "admin" ? "Librarian Console" : "My Library"}
                   </NavLink>
                 ) : (
-                  <NavLink
-                    to="/login"
-                    data-testid="mobile-nav-login-link"
-                    className="mt-2 rounded-md bg-primary px-3 py-2.5 text-center text-sm font-bold text-primary-foreground"
-                  >
-                    Student Login
-                  </NavLink>
+                  <>
+                    <NavLink
+                      to="/login"
+                      data-testid="mobile-nav-login-link"
+                      className="mt-2 rounded-md bg-primary px-3 py-2.5 text-center text-sm font-bold text-primary-foreground"
+                    >
+                      Student Login
+                    </NavLink>
+                    <NavLink
+                      to="/login?as=librarian"
+                      data-testid="mobile-nav-librarian-login-link"
+                      className="mt-1 rounded-md border border-border px-3 py-2.5 text-center text-sm font-semibold text-foreground/80"
+                    >
+                      Librarian Login
+                    </NavLink>
+                  </>
                 )}
               </nav>
               <p className="mt-8 text-xs text-muted-foreground">Discover Knowledge. Explore Possibilities.</p>

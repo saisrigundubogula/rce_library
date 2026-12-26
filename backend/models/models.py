@@ -339,3 +339,22 @@ class Leaderboard(DocModel):
     my_streak: int = 0
     my_rank_in_department: Optional[int] = None
     department_size: int = 0
+
+# ---- Password reset ----
+class ForgotPasswordRequest(BaseModel):
+    identifier: str = Field(min_length=3, max_length=200)  # college email or student ID
+
+
+class ResetPasswordRequest(BaseModel):
+    token: str = Field(min_length=20, max_length=200)
+    password: str = Field(min_length=6, max_length=128)
+
+
+class ResetTokenStatus(BaseModel):
+    valid: bool
+    email_hint: Optional[str] = None  # masked, e.g. "an****@rce.edu.in"
+
+
+class MessageResponse(BaseModel):
+    ok: bool = True
+    message: str

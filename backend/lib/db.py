@@ -59,6 +59,10 @@ INDEXES: dict[str, list[IndexModel]] = {
     ],
     "reminder_runs": [IndexModel([("trigger", ASCENDING), ("started_at", DESCENDING)], name="trigger_started")],
     "cron_runs": [IndexModel([("run_id", ASCENDING)], name="run_id", unique=True)],
+    "password_resets": [
+        IndexModel([("token_hash", ASCENDING)], name="token_hash", unique=True),
+        IndexModel([("user_id", ASCENDING), ("created_at", DESCENDING)], name="user_created"),
+    ],
 }
 
 
