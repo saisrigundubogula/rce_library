@@ -31,7 +31,12 @@ dist/
 dist
 
 # Environment files (comprehensive coverage)
-
+.env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+!**/.env.example
 *token.json*
 *credentials.json*
 
@@ -51,6 +56,7 @@ __pycache__/
 *pyc*
 venv/
 .venv/
+backend/uploads/
 
 # Development tools
 chainlit.md
@@ -86,3 +92,12 @@ android-sdk/
 
 # overlay black-box crash/user-report dumps — session data, never history
 **/.emergent/recordings/
+# Python virtual environments and test cache
+.venv-python/
+.pytest_cache/
+# Emergent deployment-specific files
+.emergent/cron/
+
+# Local database records - never publish
+database/*.json
+backend/.venv/bin/mongod

@@ -4,7 +4,7 @@ import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
 import { BarChart3, BookOpen, CheckCircle2, ClipboardCheck, GraduationCap, Library, ShieldCheck } from "lucide-react";
 import { apiErrorMessage } from "@/lib/api";
-import { login, type LoginPortal } from "@/lib/session";
+import { isLibrarianRole, login, type LoginPortal } from "@/lib/session";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -21,11 +21,10 @@ const PORTALS: Record<
     label: string;
     placeholder: string;
     submit: string;
-    demo: { id: string; pw: string };
   }
 > = {
   student: {
-    tab: "Student",
+    tab: "Student Login",
     icon: GraduationCap,
     eyebrow: "Student portal",
     headline: "Your whole library, one login away.",
@@ -38,10 +37,9 @@ const PORTALS: Record<
     label: "College email or student ID",
     placeholder: "ananya.sharma@rce.edu.in or 22RCE0512",
     submit: "Sign in to My Library",
-    demo: { id: "22RCE0512", pw: "Student@123" },
   },
   librarian: {
-    tab: "Librarian",
+    tab: "Librarian Login",
     icon: Library,
     eyebrow: "Librarian console",
     headline: "Run the whole library from one desk.",
@@ -54,14 +52,21 @@ const PORTALS: Record<
     label: "Librarian email",
     placeholder: "librarian@rce.edu.in",
     submit: "Sign in to Librarian Console",
-    demo: { id: "librarian@rce.edu.in", pw: "Librarian@123" },
   },
 };
 
 export default function Login() {
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
-  const portal: LoginPortal = params.get("as") === "librarian" ? "librarian" : "student";
+  const nextPath = params.get("next")?.split(/[?#]/, 1)[0];
+  const portal: LoginPortal =
+    params.get("as") === "librarian" ||
+    nextPath === "/librarian" ||
+    nextPath?.startsWith("/librarian/") ||
+    nextPath === "/admin" ||
+    nextPath?.startsWith("/admin/")
+      ? "librarian"
+      : "student";
   const cfg = PORTALS[portal];
   const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
@@ -89,7 +94,18 @@ export default function Login() {
       const first = user.full_name.split(" ")[0];
       toast.success(`Welcome back, ${first.replace(".", "").length <= 2 ? user.full_name : first}!`);
       const next = params.get("next");
-      navigate(next && next.startsWith("/") ? next : user.role === "admin" ? "/admin" : "/dashboard", { replace: true });
+      const safeNext = next && next.startsWith("/") && !next.startsWith("//") ? next : null;
+      const safeNextPath = safeNext?.split(/[?#]/, 1)[0];
+      const nextIsAdmin = safeNextPath === "/admin" || safeNextPath?.startsWith("/admin/");
+      const nextIsLibrarian = safeNextPath === "/librarian" || safeNextPath?.startsWith("/librarian/");
+      const defaultDestination = isLibrarianRole(user.role) ? "/librarian" : "/dashboard";
+      const destination =
+        nextIsAdmin && user.role !== "admin"
+          ? defaultDestination
+          : nextIsLibrarian && !isLibrarianRole(user.role)
+            ? "/dashboard"
+            : safeNext ?? defaultDestination;
+      navigate(destination, { replace: true });
     } catch (err) {
       toast.error(apiErrorMessage(err));
     } finally {
@@ -210,26 +226,13 @@ export default function Login() {
             </Button>
           </form>
 
-          <div className="mt-8 rounded-xl border border-dashed border-border p-4" data-testid="login-demo-credentials">
+          <div className="mt-8 rounded-xl border border-dashed border-border p-4" data-testid="login-access-note">
             <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-primary">
-              <cfg.icon className="h-4 w-4" aria-hidden /> {cfg.tab} demo access
+              <cfg.icon className="h-4 w-4" aria-hidden /> {cfg.tab} access
             </p>
             <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
-              <span className="font-mono text-foreground/80" data-testid="login-demo-text">{cfg.demo.id} / {cfg.demo.pw}</span>
+              Sign in using the credentials issued by your library administrator, or choose a demo account from the homepage.
             </p>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              className="mt-3 text-xs"
-              data-testid={`login-demo-${portal}-button`}
-              onClick={() => {
-                setIdentifier(cfg.demo.id);
-                setPassword(cfg.demo.pw);
-              }}
-            >
-              Fill {cfg.tab.toLowerCase()} demo
-            </Button>
           </div>
         </div>
       </section>

@@ -86,8 +86,10 @@ class Book(DocModel):
     publication_year: Optional[int] = None
     category: str
     category_name: str = ""
+    subject: str = ""
     description: str = ""
     cover_path: Optional[str] = None
+    cover_lookup_status: Optional[Literal["available", "unavailable"]] = None
     total_copies: int = 1
     available_copies: int = 1
     shelf_number: str = ""
@@ -106,6 +108,7 @@ class BookCreate(BaseModel):
     edition: str = Field(default="", max_length=40)
     publication_year: Optional[int] = Field(default=None, ge=1500, le=2100)
     category: str = Field(min_length=2, max_length=60)
+    subject: str = Field(default="", max_length=120)
     description: str = Field(default="", max_length=4000)
     total_copies: int = Field(default=1, ge=1, le=999)
     shelf_number: str = Field(default="", max_length=20)
@@ -122,6 +125,7 @@ class BookUpdate(BaseModel):
     edition: Optional[str] = Field(default=None, max_length=40)
     publication_year: Optional[int] = Field(default=None, ge=1500, le=2100)
     category: Optional[str] = Field(default=None, min_length=2, max_length=60)
+    subject: Optional[str] = Field(default=None, max_length=120)
     description: Optional[str] = Field(default=None, max_length=4000)
     total_copies: Optional[int] = Field(default=None, ge=1, le=999)
     available_copies: Optional[int] = Field(default=None, ge=0, le=999)
@@ -203,6 +207,16 @@ class StudentRow(DocModel):
     created_at: datetime
 
 
+class BookIssue(BaseModel):
+    book_id: str = Field(min_length=1, max_length=64)
+    student_identifier: str = Field(min_length=3, max_length=200)
+
+
+class StudentHistory(DocModel):
+    student: StudentRow
+    transactions: list[BorrowTransaction]
+
+
 # --- stats ------------------------------------------------------------------
 
 class TrendPoint(DocModel):
@@ -216,6 +230,24 @@ class CategorySlice(DocModel):
     name: str
     titles: int
     copies: int
+
+
+class BookPopularity(DocModel):
+    id: str
+    title: str
+    author: str
+    times_borrowed: int
+    total_copies: int
+    available_copies: int
+
+
+class RecentActivity(DocModel):
+    id: str
+    event: str
+    title: str
+    detail: str
+    status: str
+    created_at: datetime
 
 
 class LibraryStats(DocModel):
@@ -241,6 +273,9 @@ class AdminStats(DocModel):
     average_rating: float
     trend: list[TrendPoint]
     category_distribution: list[CategorySlice]
+    available_titles: int
+    unavailable_titles: int
+    most_borrowed_books: list[BookPopularity]
 
 
 # --- feedback ---------------------------------------------------------------

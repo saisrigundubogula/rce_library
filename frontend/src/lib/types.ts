@@ -32,8 +32,10 @@ export interface Book {
   publication_year: number | null;
   category: string;
   category_name: string;
+  subject: string;
   description: string;
   cover_path: string | null;
+  cover_lookup_status: "available" | "unavailable" | null;
   total_copies: number;
   available_copies: number;
   shelf_number: string;
@@ -149,6 +151,11 @@ export interface StudentRow {
   created_at: string;
 }
 
+export interface StudentHistory {
+  student: StudentRow;
+  transactions: BorrowTransaction[];
+}
+
 export interface TrendPoint {
   month: string;
   borrowed: number;
@@ -185,6 +192,27 @@ export interface AdminStats {
   average_rating: number;
   trend: TrendPoint[];
   category_distribution: CategorySlice[];
+  available_titles: number;
+  unavailable_titles: number;
+  most_borrowed_books: BookPopularity[];
+}
+
+export interface BookPopularity {
+  id: string;
+  title: string;
+  author: string;
+  times_borrowed: number;
+  total_copies: number;
+  available_copies: number;
+}
+
+export interface RecentActivity {
+  id: string;
+  event: string;
+  title: string;
+  detail: string;
+  status: string;
+  created_at: string;
 }
 
 export interface FeedbackItem {

@@ -83,15 +83,15 @@ yarn install
 yarn dev                        # http://localhost:3000, proxies /api to :8001
 ```
 
-### Demo accounts (created by `seed.py`)
+### Optional demo accounts
 
-| Role | Login | Password |
-|---|---|---|
-| Librarian | `librarian@rce.edu.in` | `Librarian@123` |
-| Student | `22RCE0512` (or `ananya.sharma@rce.edu.in`) | `Student@123` |
-| Student | `21RCE0347` (or `rohit.verma@rce.edu.in`) | `Student@123` |
-
-Change these passwords, or remove the demo users, before a real production launch.
+The seed script creates demo login accounts only when `SEED_LIBRARIAN_PASSWORD`
+and/or `SEED_STUDENT_PASSWORD` are set in `backend/.env`. Choose strong,
+local-only values; they are never stored in source code or shown on the login page.
+With either value unset, seed data is created without creating that role's demo
+accounts. Public registration continues to create student accounts only.
+If demo accounts were seeded previously, rotate their passwords before exposing
+the system outside your local machine.
 
 ## AI assistant setup
 

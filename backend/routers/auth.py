@@ -67,10 +67,12 @@ async def login(body: LoginRequest, response: Response):
         raise HTTPException(status_code=401, detail="Invalid credentials. Check your email/student ID and password")
     role = doc.get("role", "student")
     # Checked only after the password is verified, so the tab mismatch never reveals whether an account exists.
-    if body.portal == "student" and role == "admin":
+    if body.portal == "student" and role in {"admin", "librarian"}:
         raise HTTPException(status_code=403, detail="This is a librarian account. Please use the Librarian login tab")
-    if body.portal == "librarian" and role != "admin":
+    if body.portal == "librarian" and role == "student":
         raise HTTPException(status_code=403, detail="This is a student account. Please use the Student login tab")
+    if body.portal and role not in {"student", "admin", "librarian"}:
+        raise HTTPException(status_code=403, detail="This account does not have access to the selected portal")
     token = create_token(doc["id"], doc.get("role", "student"))
     set_session_cookie(response, token)
     return AuthResponse(user=_public(doc))

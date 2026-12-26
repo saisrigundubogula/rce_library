@@ -16,10 +16,10 @@ BILLING_CODES = ("insufficient_credits", "integration_disabled", "daily_limit_re
 
 async def send_email(*, to: list[str], subject: str, html: str, idempotency_key: str | None = None) -> str:
     """Send one email; `html` comes from a server-side template (G4). Returns the provider id."""
-    _assert_safe_email(subject, html)
     key = os.environ.get("EMERGENT_EMAIL_KEY")
     if not key:  # email_init has not run for this app
         raise HTTPException(503, "Email is not configured yet")
+    _assert_safe_email(subject, html)
     payload = {"to": to, "subject": subject, "html": html, "from_name": EMAIL_FROM_NAME}
     if EMAIL_REPLY_TO:
         payload["contact_email"] = EMAIL_REPLY_TO

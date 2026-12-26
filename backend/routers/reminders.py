@@ -19,7 +19,7 @@ from pymongo.errors import DuplicateKeyError
 from emailer import EMAIL_FROM_NAME, send_email
 from lib.dates import as_utc
 from lib.db import db
-from lib.security import require_admin
+from lib.security import require_librarian
 from models.models import Notification, ReminderRun, new_id, utcnow
 
 router = APIRouter()
@@ -173,7 +173,7 @@ async def cron_reminders(request: Request, background: BackgroundTasks):
 # --- librarian controls -----------------------------------------------------
 
 @router.post("/admin/reminders/run", response_model=ReminderRun)
-async def run_now(request: Request, admin: dict = Depends(require_admin)):
+async def run_now(request: Request, admin: dict = Depends(require_librarian)):
     last = await db.reminder_runs.find_one({"trigger": "manual"}, sort=[("started_at", -1)])
     if last and utcnow() - as_utc(last["started_at"]) < timedelta(seconds=60):
         raise HTTPException(429, "Reminders were just sent — please wait a minute before running again")
@@ -181,6 +181,6 @@ async def run_now(request: Request, admin: dict = Depends(require_admin)):
 
 
 @router.get("/admin/reminders", response_model=list[ReminderRun])
-async def recent_runs(admin: dict = Depends(require_admin)):
+async def recent_runs(admin: dict = Depends(require_librarian)):
     docs = await db.reminder_runs.find({}, {"_id": 0}).sort("started_at", -1).to_list(10)
     return [ReminderRun(**d) for d in docs]

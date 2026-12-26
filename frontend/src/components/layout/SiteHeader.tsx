@@ -13,7 +13,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { useMe, endSession } from "@/lib/session";
+import { isLibrarianRole, useMe, endSession } from "@/lib/session";
 
 // First name, unless it's just an initial ("K. Ramesh" → "K. Ramesh", "Ananya Sharma" → "Ananya").
 function displayName(fullName: string): string {
@@ -22,7 +22,7 @@ function displayName(fullName: string): string {
 }
 
 const NAV_LINKS = [
-  { to: "/", label: "Home", testid: "nav-home-link" },
+  { to: "/home", label: "Home", testid: "nav-home-link" },
   { to: "/discover", label: "Discover Books", testid: "nav-discover-link" },
   { to: "/categories", label: "Categories", testid: "nav-categories-link" },
   { to: "/about", label: "About", testid: "nav-about-link" },
@@ -114,10 +114,10 @@ export function SiteHeader() {
                 <DropdownMenuSeparator />
                 <DropdownMenuItem
                   data-testid="header-my-library-item"
-                  onClick={() => navigate(me.role === "admin" ? "/admin" : "/dashboard")}
+                  onClick={() => navigate(isLibrarianRole(me.role) ? "/librarian" : "/dashboard")}
                 >
                   <LayoutDashboard className="h-4 w-4" aria-hidden />
-                  {me.role === "admin" ? "Librarian Console" : "My Library"}
+                  {isLibrarianRole(me.role) ? "Librarian Console" : "My Library"}
                 </DropdownMenuItem>
                 <DropdownMenuItem onClick={openAssistant} data-testid="header-assistant-item">
                   <MessagesSquare className="h-4 w-4" aria-hidden />
@@ -145,14 +145,16 @@ export function SiteHeader() {
               >
                 Librarian
               </Button>
-              <Button
-                size="sm"
-                render={<Link to="/login" />}
-                className="font-semibold"
-                data-testid="nav-login-button"
-              >
-                Student Login
-              </Button>
+              {location.pathname !== "/login" && (
+                <Button
+                  size="sm"
+                  render={<Link to="/login" />}
+                  className="font-semibold"
+                  data-testid="nav-login-button"
+                >
+                  Student Login
+                </Button>
+              )}
             </div>
           )}
 
@@ -192,11 +194,11 @@ export function SiteHeader() {
                 </button>
                 {me ? (
                   <NavLink
-                    to={me.role === "admin" ? "/admin" : "/dashboard"}
+                    to={isLibrarianRole(me.role) ? "/librarian" : "/dashboard"}
                     data-testid="mobile-nav-portal-link"
                     className="rounded-md px-3 py-2.5 text-sm font-medium text-foreground/80"
                   >
-                    {me.role === "admin" ? "Librarian Console" : "My Library"}
+                    {isLibrarianRole(me.role) ? "Librarian Console" : "My Library"}
                   </NavLink>
                 ) : (
                   <>

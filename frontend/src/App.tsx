@@ -2,7 +2,7 @@ import { Routes, Route } from "react-router-dom";
 import { Toaster } from "@/components/ui/sonner";
 import { Layout } from "@/components/layout/Layout";
 import { AssistantWidget } from "@/components/assistant/AssistantWidget";
-import { RequireAdmin, RequireUser } from "@/components/guards";
+import { RequireAdmin, RequireLibrarian, RequireUser } from "@/components/guards";
 import Home from "@/pages/Home";
 import Discover from "@/pages/Discover";
 import BookDetail from "@/pages/BookDetail";
@@ -15,6 +15,7 @@ import ForgotPassword from "@/pages/ForgotPassword";
 import ResetPassword from "@/pages/ResetPassword";
 import Dashboard from "@/pages/Dashboard";
 import Admin from "@/pages/Admin";
+import LoginSelection from "@/pages/LoginSelection";
 import NotFound from "@/pages/NotFound";
 
 // One <Route> per page in src/pages; BrowserRouter already wraps this in main.tsx.
@@ -22,8 +23,9 @@ export default function App() {
   return (
     <>
       <Routes>
+        <Route path="/" element={<LoginSelection />} />
         <Route element={<Layout />}>
-          <Route path="/" element={<Home />} />
+          <Route path="/home" element={<Home />} />
           <Route path="/discover" element={<Discover />} />
           <Route path="/books/:id" element={<BookDetail />} />
           <Route path="/categories" element={<Categories />} />
@@ -39,6 +41,14 @@ export default function App() {
               <RequireUser>
                 <Dashboard />
               </RequireUser>
+            }
+          />
+          <Route
+            path="/librarian"
+            element={
+              <RequireLibrarian>
+                <Admin />
+              </RequireLibrarian>
             }
           />
           <Route

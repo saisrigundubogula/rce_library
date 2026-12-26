@@ -15,7 +15,10 @@ SESSION_TTL_DAYS = 7
 
 
 def _secret() -> str:
-    return os.environ.get("SESSION_SECRET") or "rce-digital-library-dev-secret"
+    secret = (os.environ.get("SESSION_SECRET") or "").strip()
+    if len(secret) < 32:
+        raise RuntimeError("SESSION_SECRET must be configured with at least 32 characters")
+    return secret
 
 
 def hash_password(password: str) -> str:
@@ -77,5 +80,11 @@ async def require_admin(user: dict = Depends(require_user)) -> dict:
     # Role is read from the database document, never from the token alone, so a
     # stale token can never keep admin rights after a role change.
     if user.get("role") != "admin":
+        raise HTTPException(status_code=403, detail="Administrator access required")
+    return user
+
+
+async def require_librarian(user: dict = Depends(require_user)) -> dict:
+    if user.get("role") not in {"admin", "librarian"}:
         raise HTTPException(status_code=403, detail="Librarian access required")
     return user

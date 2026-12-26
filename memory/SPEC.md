@@ -29,13 +29,12 @@ JetBrains Mono for numbers/ids. Book covers without uploads render as charcoal "
 ## Auth & roles
 - Cookie-session auth: httpOnly cookie `rce_session` (JWT, HS256, 7d). `lib/security.py` owns hashing
   (bcrypt/passlib), tokens, and `require_user` / `require_admin` dependencies.
-- Self-registration ALWAYS creates role="student" (never client-settable). Admin is seeded.
+- Self-registration ALWAYS creates role="student" (never client-settable). Librarian seed accounts
+  are created only when `SEED_LIBRARIAN_PASSWORD` is supplied through the backend environment.
 - Sessions flow through `frontend/src/lib/session.ts` (useMe / beginSession / endSession — endSession
   clears the react-query cache and hard-navigates).
-- Demo credentials (also in memory/test_credentials.md):
-  - Librarian/admin: librarian@rce.edu.in / Librarian@123
-  - Student (Ananya Sharma, CSE 3rd yr): 22RCE0512 or ananya.sharma@rce.edu.in / Student@123
-  - Student 2 (Rohit Verma, ECE 4th yr): 21RCE0347 or rohit.verma@rce.edu.in / Student@123
+- Optional local demo accounts require `SEED_LIBRARIAN_PASSWORD` and/or
+  `SEED_STUDENT_PASSWORD`; no shared passwords are stored in the repository.
 
 ## Data model (Mongo collections)
 - users(id uniq, email uniq, student_id uniq, role) · categories(slug uniq, name, color, description)
@@ -117,8 +116,8 @@ notifications. Never drops anything.
   this month. The caller additionally gets their own rank within their department. No other student's
   name/id/email is ever returned (privacy-checked). Rendered by
   components/dashboard/DepartmentLeaderboard.tsx below the streak section.
-- seed.py `seed_leaderboard_students()` adds 9 demo students (demo: true, password Student@123) across
-  6 departments with RETURNED-only history (inventory untouched); idempotent.
+- seed.py `seed_leaderboard_students()` adds demo students only when
+  `SEED_STUDENT_PASSWORD` is configured; records have RETURNED-only history.
 
 ## Known pending items
 - User's own Supabase keys not provided → app runs on MongoDB; migration kit documented.

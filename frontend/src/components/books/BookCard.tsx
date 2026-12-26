@@ -15,7 +15,7 @@ export function BookCard({ book, index = 0 }: { book: Book; index?: number }) {
     >
       <Link to={`/books/${book.id}`} className="block p-4 pb-0" aria-label={`View details of ${book.title}`}>
         <div className="relative">
-          <BookCoverImage book={book} className="aspect-[4/5] shadow-lg" />
+          <BookCoverImage book={book} className="aspect-[2/3] shadow-lg" />
           {book.featured && (
             <span className="absolute left-2 top-2 rounded-sm bg-primary/90 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-primary-foreground">
               Featured

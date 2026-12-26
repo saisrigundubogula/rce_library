@@ -6,7 +6,8 @@ import { DepartmentLeaderboard } from "@/components/dashboard/DepartmentLeaderbo
 import { toast } from "sonner";
 import { apiErrorMessage, apiGet, apiPost } from "@/lib/api";
 import { useMe } from "@/lib/session";
-import type { BorrowRequest, BorrowTransaction, Notification } from "@/lib/types";
+import type { Book, BookListResponse, BorrowRequest, BorrowTransaction, Notification } from "@/lib/types";
+import { BookCoverImage, TypographicCover } from "@/components/books/TypographicCover";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -37,6 +38,12 @@ export default function Dashboard() {
     queryKey: ["my-notifications"],
     queryFn: () => apiGet<Notification[]>("/my/notifications"),
   });
+  const { data: catalogue } = useQuery({
+    queryKey: ["books", "student-dashboard-covers"],
+    queryFn: () => apiGet<BookListResponse>("/books?limit=48&sort=title"),
+    enabled: Boolean(me),
+    retry: false,
+  });
 
   const markRead = useMutation({
     mutationFn: () => apiPost("/my/notifications/read-all"),
@@ -62,6 +69,7 @@ export default function Dashboard() {
   const returned = (transactions ?? []).filter((t) => t.status === "returned");
   const pending = (requests ?? []).filter((r) => r.status === "pending");
   const unread = (notifications ?? []).filter((n) => !n.is_read).length;
+  const booksById = new Map((catalogue?.items ?? []).map((book) => [book.id, book]));
 
   const tiles = [
     { label: "Books with me", value: active.length, testid: "dashboard-stat-active" },
@@ -135,8 +143,13 @@ export default function Dashboard() {
                   return (
                     <TableRow key={t.id} data-testid={`dashboard-loan-row-${t.id}`} className="border-border">
                       <TableCell>
-                        <p className="font-semibold text-foreground">{t.book_title}</p>
-                        <p className="font-mono text-xs text-muted-foreground">{t.book_code}</p>
+                        <div className="flex min-w-[220px] items-center gap-3">
+                          <DashboardBookCover book={booksById.get(t.book_id)} title={t.book_title} bookCode={t.book_code} />
+                          <div className="min-w-0">
+                            <p className="font-semibold text-foreground">{t.book_title}</p>
+                            <p className="font-mono text-xs text-muted-foreground">{t.book_code}</p>
+                          </div>
+                        </div>
                       </TableCell>
                       <TableCell className="text-sm text-muted-foreground">{format(parseISO(t.borrow_date), "dd MMM yyyy")}</TableCell>
                       <TableCell className="text-sm text-muted-foreground">{format(parseISO(t.due_date), "dd MMM yyyy")}</TableCell>
@@ -177,10 +190,13 @@ export default function Dashboard() {
             <ul className="space-y-3">
               {(requests ?? []).map((r) => (
                 <li key={r.id} data-testid={`dashboard-request-row-${r.id}`} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-card p-4">
-                  <div>
-                    <p className="font-semibold text-foreground">{r.book_title}</p>
-                    <p className="text-xs text-muted-foreground">Requested on {format(parseISO(r.created_at), "dd MMM yyyy")}</p>
-                    {r.rejection_reason && <p className="mt-1 text-xs text-red-700">Reason: {r.rejection_reason}</p>}
+                  <div className="flex min-w-0 items-center gap-3">
+                    <DashboardBookCover book={booksById.get(r.book_id)} title={r.book_title} bookCode={r.book_code} />
+                    <div className="min-w-0">
+                      <p className="font-semibold text-foreground">{r.book_title}</p>
+                      <p className="text-xs text-muted-foreground">Requested on {format(parseISO(r.created_at), "dd MMM yyyy")}</p>
+                      {r.rejection_reason && <p className="mt-1 text-xs text-red-700">Reason: {r.rejection_reason}</p>}
+                    </div>
                   </div>
                   <Badge
                     variant="outline"
@@ -214,7 +230,12 @@ export default function Dashboard() {
               <TableBody>
                 {returned.map((t) => (
                   <TableRow key={t.id} data-testid={`dashboard-history-row-${t.id}`} className="border-border">
-                    <TableCell className="font-semibold text-foreground">{t.book_title}</TableCell>
+                    <TableCell>
+                      <div className="flex min-w-[220px] items-center gap-3">
+                        <DashboardBookCover book={booksById.get(t.book_id)} title={t.book_title} bookCode={t.book_code} />
+                        <span className="font-semibold text-foreground">{t.book_title}</span>
+                      </div>
+                    </TableCell>
                     <TableCell className="text-sm text-muted-foreground">{format(parseISO(t.borrow_date), "dd MMM yyyy")}</TableCell>
                     <TableCell className="text-sm text-emerald-700">{t.return_date ? format(parseISO(t.return_date), "dd MMM yyyy") : "—"}</TableCell>
                   </TableRow>
@@ -277,6 +298,29 @@ function EmptyState({ text, testid }: { text: string; testid: string }) {
     <div className="flex flex-col items-center gap-2 rounded-2xl border border-dashed border-border py-14 text-center" data-testid={testid}>
       <BellOff className="h-7 w-7 text-muted-foreground" aria-hidden />
       <p className="max-w-sm text-sm text-muted-foreground">{text}</p>
+    </div>
+  );
+}
+
+function DashboardBookCover({
+  book,
+  title,
+  bookCode,
+}: {
+  book?: Book;
+  title: string;
+  bookCode: string;
+}) {
+  return (
+    <div className="h-16 w-11 shrink-0 overflow-hidden rounded-sm border border-border bg-[#FBF5EC]">
+      {book ? (
+        <BookCoverImage book={book} className="h-full w-full rounded-none shadow-none" />
+      ) : (
+        <TypographicCover
+          book={{ title, author: "RCE Digital Library", category: "general", category_name: "RCE Library", book_code: bookCode }}
+          className="h-full w-full rounded-none p-1 shadow-none"
+        />
+      )}
     </div>
   );
 }

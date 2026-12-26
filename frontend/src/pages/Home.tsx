@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowRight, BookMarked, BookOpen, Building2, LibraryBig, ScanSearch, Send, UserCheck } from "lucide-react";
 import { apiGet } from "@/lib/api";
+import { isLibrarianRole } from "@/lib/session";
 import type { BookListResponse, Book, CategoryInfo, LibraryStats } from "@/lib/types";
 import { BookCard } from "@/components/books/BookCard";
 import { BookCoverImage } from "@/components/books/TypographicCover";
@@ -85,12 +86,12 @@ export default function Home() {
                 <ArrowRight className="ml-1.5 h-4 w-4" aria-hidden />
               </Button>
               <Button
-                render={<Link to={me ? (me.role === "admin" ? "/admin" : "/dashboard") : "/login"} />}
+                render={<Link to={me ? (isLibrarianRole(me.role) ? "/librarian" : "/dashboard") : "/login"} />}
                 variant="outline"
                 data-testid="hero-portal-button"
                 className="border-border bg-card/40 font-semibold text-foreground backdrop-blur hover:border-primary/50 hover:text-primary/80"
               >
-                {me ? (me.role === "admin" ? "Librarian Console" : "Student Portal") : "Student Portal"}
+                {me ? (isLibrarianRole(me.role) ? "Librarian Console" : "Student Portal") : "Student Portal"}
               </Button>
             </div>
 

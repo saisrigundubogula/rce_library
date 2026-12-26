@@ -2,13 +2,22 @@
 
 from collections import defaultdict
 from datetime import timedelta
+import os
 
 from fastapi import APIRouter, Depends
 
 from lib.dates import as_utc
-from lib.db import db
-from lib.security import require_admin
-from models.models import AdminStats, CategorySlice, LibraryStats, TrendPoint, utcnow
+from lib.db import client, db
+from lib.security import require_librarian
+from models.models import (
+    AdminStats,
+    BookPopularity,
+    CategorySlice,
+    LibraryStats,
+    RecentActivity,
+    TrendPoint,
+    utcnow,
+)
 
 router = APIRouter()
 
@@ -52,7 +61,7 @@ async def library_stats():
 
 
 @router.get("/admin/stats", response_model=AdminStats)
-async def admin_stats(admin: dict = Depends(require_admin)):
+async def admin_stats(admin: dict = Depends(require_librarian)):
     now = utcnow()
     total_titles = await db.books.count_documents({})
     agg = await db.books.aggregate(
@@ -106,6 +115,20 @@ async def admin_stats(admin: dict = Depends(require_admin)):
 
     fagg = await db.feedback.aggregate([{"$group": {"_id": None, "avg": {"$avg": "$rating"}, "n": {"$sum": 1}}}]).to_list(1)
     registered = await db.users.count_documents({"role": "student"})
+    available_titles = await db.books.count_documents({"available_copies": {"$gt": 0}})
+    unavailable_titles = await db.books.count_documents({"available_copies": {"$lte": 0}})
+    most_borrowed_docs = await db.books.find(
+        {},
+        {
+            "_id": 0,
+            "id": 1,
+            "title": 1,
+            "author": 1,
+            "times_borrowed": 1,
+            "total_copies": 1,
+            "available_copies": 1,
+        },
+    ).sort([("times_borrowed", -1), ("title", 1)]).limit(8).to_list(8)
 
     return AdminStats(
         total_titles=total_titles,
@@ -119,4 +142,74 @@ async def admin_stats(admin: dict = Depends(require_admin)):
         average_rating=round(fagg[0]["avg"], 2) if fagg else 0.0,
         trend=trend,
         category_distribution=distribution,
+        available_titles=available_titles,
+        unavailable_titles=unavailable_titles,
+        most_borrowed_books=[
+            BookPopularity(
+                id=b["id"],
+                title=b["title"],
+                author=b["author"],
+                times_borrowed=b.get("times_borrowed", 0),
+                total_copies=b.get("total_copies", 0),
+                available_copies=b.get("available_copies", 0),
+            )
+            for b in most_borrowed_docs
+        ],
     )
+
+
+@router.get("/admin/activities", response_model=list[RecentActivity])
+async def recent_activities(admin: dict = Depends(require_librarian)):
+    requests = await db.borrow_requests.find(
+        {}, {"_id": 0, "id": 1, "book_title": 1, "student_name": 1, "status": 1, "created_at": 1}
+    ).sort("created_at", -1).limit(8).to_list(8)
+    transactions = await db.borrow_transactions.find(
+        {},
+        {
+            "_id": 0,
+            "id": 1,
+            "book_title": 1,
+            "student_name": 1,
+            "status": 1,
+            "borrow_date": 1,
+            "return_date": 1,
+        },
+    ).sort("borrow_date", -1).limit(8).to_list(8)
+
+    activities = [
+        RecentActivity(
+            id=f"request-{r['id']}",
+            event="Request",
+            title=r["book_title"],
+            detail=f"{r['student_name']} submitted a request",
+            status=r["status"],
+            created_at=r["created_at"],
+        )
+        for r in requests
+    ]
+    activities.extend(
+        RecentActivity(
+            id=f"transaction-{t['id']}",
+            event="Return" if t["status"] == "returned" else "Issue",
+            title=t["book_title"],
+            detail=f"{t['student_name']} · {t['status']}",
+            status=t["status"],
+            created_at=t.get("return_date") or t["borrow_date"],
+        )
+        for t in transactions
+    )
+    activities.sort(key=lambda activity: as_utc(activity.created_at), reverse=True)
+    return activities[:10]
+
+
+@router.get("/admin/configuration")
+async def admin_configuration(admin: dict = Depends(require_librarian)):
+    await client.admin.command("ping")
+    return {
+        "database": "connected",
+        "assistant_configured": bool(os.environ.get("GEMINI_API_KEY") or os.environ.get("EMERGENT_LLM_KEY")),
+        "email_configured": bool(os.environ.get("EMERGENT_EMAIL_KEY")),
+        "storage_mode": "Emergent Object Storage" if os.environ.get("EMERGENT_STORAGE_KEY") else "Local disk",
+        "timezone": os.environ.get("APP_TZ") or "Asia/Kolkata",
+        "reminders_configured": bool(os.environ.get("WEBHOOK_CRON_SECRET") and os.environ.get("EMERGENT_EMAIL_KEY")),
+    }

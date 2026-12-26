@@ -4,21 +4,25 @@ Inventory moves only here, on the server, behind guarded atomic updates — a re
 can never decrement stock below zero and students can never touch anyone else's data.
 """
 
+import re
 from datetime import timedelta
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from pymongo import ReturnDocument
+from pymongo.errors import PyMongoError
 
 from lib.dates import as_utc
 from lib.db import db
-from lib.security import require_admin, require_user
+from lib.security import require_librarian, require_user
 from models.models import (
     BorrowRequest,
     BorrowRequestCreate,
+    BookIssue,
     BorrowTransaction,
     Notification,
     RejectBody,
     StudentRow,
+    StudentHistory,
     new_id,
     utcnow,
 )
@@ -133,14 +137,14 @@ async def request_renewal(txn_id: str, user: dict = Depends(require_user)):
 # --- librarian endpoints ----------------------------------------------------
 
 @router.get("/borrow-requests", response_model=list[BorrowRequest])
-async def all_requests(status: str = Query(default="all", pattern="^(all|pending|approved|rejected)$"), admin: dict = Depends(require_admin)):
+async def all_requests(status: str = Query(default="all", pattern="^(all|pending|approved|rejected)$"), admin: dict = Depends(require_librarian)):
     query = {} if status == "all" else {"status": status}
     docs = await db.borrow_requests.find(query).sort("created_at", -1).to_list(300)
     return [_req(d) for d in docs]
 
 
 @router.post("/borrow-requests/{request_id}/approve", response_model=BorrowTransaction)
-async def approve_request(request_id: str, admin: dict = Depends(require_admin)):
+async def approve_request(request_id: str, admin: dict = Depends(require_librarian)):
     req_doc = await db.borrow_requests.find_one({"id": request_id})
     if not req_doc:
         raise HTTPException(status_code=404, detail="Request not found")
@@ -179,7 +183,7 @@ async def approve_request(request_id: str, admin: dict = Depends(require_admin))
 
 
 @router.post("/borrow-requests/{request_id}/reject", response_model=BorrowRequest)
-async def reject_request(request_id: str, body: RejectBody, admin: dict = Depends(require_admin)):
+async def reject_request(request_id: str, body: RejectBody, admin: dict = Depends(require_librarian)):
     req_doc = await db.borrow_requests.find_one({"id": request_id})
     if not req_doc:
         raise HTTPException(status_code=404, detail="Request not found")
@@ -203,15 +207,79 @@ async def reject_request(request_id: str, body: RejectBody, admin: dict = Depend
 async def all_transactions(
     status: str = Query(default="all", pattern="^(all|active|returned)$"),
     limit: int = Query(default=50, ge=1, le=300),
-    admin: dict = Depends(require_admin),
+    admin: dict = Depends(require_librarian),
 ):
     query = {} if status == "all" else {"status": status}
     docs = await db.borrow_transactions.find(query).sort("borrow_date", -1).to_list(limit)
     return [_txn(d) for d in docs]
 
 
+@router.post("/transactions/issue", response_model=BorrowTransaction, status_code=201)
+async def issue_book(body: BookIssue, admin: dict = Depends(require_librarian)):
+    identifier = body.student_identifier.strip()
+    student = await db.users.find_one(
+        {
+            "role": "student",
+            "$or": [
+                {"student_id": identifier.upper()},
+                {"email": identifier.lower()},
+            ],
+        }
+    )
+    if not student:
+        raise HTTPException(status_code=404, detail="Registered student not found")
+
+    book = await db.books.find_one({"id": body.book_id})
+    if not book:
+        raise HTTPException(status_code=404, detail="Book not found")
+    if await db.borrow_transactions.find_one(
+        {"book_id": body.book_id, "student_user_id": student["id"], "status": "active"}
+    ):
+        raise HTTPException(status_code=409, detail="This student already has this book on loan")
+    active_count = await db.borrow_transactions.count_documents(
+        {"student_user_id": student["id"], "status": "active"}
+    )
+    if active_count >= MAX_ACTIVE_LOANS:
+        raise HTTPException(
+            status_code=409, detail=f"Borrowing limit reached ({MAX_ACTIVE_LOANS} books at a time)"
+        )
+
+    updated_book = await db.books.find_one_and_update(
+        {"id": body.book_id, "available_copies": {"$gt": 0}},
+        {"$inc": {"available_copies": -1, "times_borrowed": 1}},
+        return_document=ReturnDocument.AFTER,
+    )
+    if not updated_book:
+        raise HTTPException(status_code=409, detail="No available copies left for this book")
+
+    txn = BorrowTransaction(
+        book_id=updated_book["id"],
+        book_title=updated_book["title"],
+        book_code=updated_book.get("book_code", ""),
+        student_user_id=student["id"],
+        student_ref=student["student_id"],
+        student_name=student["full_name"],
+        due_date=utcnow() + timedelta(days=LOAN_DAYS),
+    )
+    try:
+        await db.borrow_transactions.insert_one(txn.model_dump())
+    except PyMongoError:
+        await db.books.update_one(
+            {"id": body.book_id, "available_copies": {"$lt": updated_book["total_copies"]}},
+            {"$inc": {"available_copies": 1, "times_borrowed": -1}},
+        )
+        raise
+    await _notify(
+        student["id"],
+        "Book issued",
+        f"'{updated_book['title']}' was issued to you. Please return it by {txn.due_date:%d %b %Y}.",
+        "success",
+    )
+    return txn
+
+
 @router.post("/transactions/{txn_id}/return", response_model=BorrowTransaction)
-async def record_return(txn_id: str, admin: dict = Depends(require_admin)):
+async def record_return(txn_id: str, admin: dict = Depends(require_librarian)):
     txn_doc = await db.borrow_transactions.find_one({"id": txn_id})
     if not txn_doc:
         raise HTTPException(status_code=404, detail="Transaction not found")
@@ -240,13 +308,13 @@ async def record_return(txn_id: str, admin: dict = Depends(require_admin)):
 
 
 @router.get("/renewals", response_model=list[BorrowTransaction])
-async def pending_renewals(admin: dict = Depends(require_admin)):
+async def pending_renewals(admin: dict = Depends(require_librarian)):
     docs = await db.borrow_transactions.find({"status": "active", "renewal_status": "pending"}).sort("renewal_requested_at", 1).to_list(200)
     return [_txn(d) for d in docs]
 
 
 @router.post("/transactions/{txn_id}/renewal/approve", response_model=BorrowTransaction)
-async def approve_renewal(txn_id: str, admin: dict = Depends(require_admin)):
+async def approve_renewal(txn_id: str, admin: dict = Depends(require_librarian)):
     txn = await db.borrow_transactions.find_one({"id": txn_id})
     if not txn:
         raise HTTPException(status_code=404, detail="Loan not found")
@@ -271,7 +339,7 @@ async def approve_renewal(txn_id: str, admin: dict = Depends(require_admin)):
 
 
 @router.post("/transactions/{txn_id}/renewal/reject", response_model=BorrowTransaction)
-async def reject_renewal(txn_id: str, body: RejectBody, admin: dict = Depends(require_admin)):
+async def reject_renewal(txn_id: str, body: RejectBody, admin: dict = Depends(require_librarian)):
     txn = await db.borrow_transactions.find_one({"id": txn_id})
     if not txn:
         raise HTTPException(status_code=404, detail="Loan not found")
@@ -292,8 +360,20 @@ async def reject_renewal(txn_id: str, body: RejectBody, admin: dict = Depends(re
 
 
 @router.get("/students", response_model=list[StudentRow])
-async def list_students(admin: dict = Depends(require_admin)):
-    docs = await db.users.find({"role": "student"}).sort("created_at", -1).to_list(500)
+async def list_students(
+    q: str = Query(default="", max_length=100),
+    admin: dict = Depends(require_librarian),
+):
+    query: dict = {"role": "student"}
+    if q.strip():
+        pattern = re.escape(q.strip())
+        query["$or"] = [
+            {"full_name": {"$regex": pattern, "$options": "i"}},
+            {"student_id": {"$regex": pattern, "$options": "i"}},
+            {"email": {"$regex": pattern, "$options": "i"}},
+            {"department": {"$regex": pattern, "$options": "i"}},
+        ]
+    docs = await db.users.find(query, {"password_hash": 0}).sort("created_at", -1).to_list(500)
     rows: list[StudentRow] = []
     for d in docs:
         active = await db.borrow_transactions.count_documents({"student_user_id": d["id"], "status": "active"})
@@ -310,3 +390,28 @@ async def list_students(admin: dict = Depends(require_admin)):
             )
         )
     return rows
+
+
+@router.get("/students/{student_id}", response_model=StudentHistory)
+async def student_history(student_id: str, admin: dict = Depends(require_librarian)):
+    student = await db.users.find_one(
+        {"id": student_id, "role": "student"},
+        {"_id": 0, "password_hash": 0},
+    )
+    if not student:
+        raise HTTPException(status_code=404, detail="Student not found")
+    docs = await db.borrow_transactions.find(
+        {"student_user_id": student_id}, {"_id": 0}
+    ).sort("borrow_date", -1).to_list(200)
+    active = sum(t["status"] == "active" for t in docs)
+    row = StudentRow(
+        id=student["id"],
+        full_name=student["full_name"],
+        student_id=student["student_id"],
+        email=student["email"],
+        department=student["department"],
+        year_of_study=student["year_of_study"],
+        active_borrows=active,
+        created_at=student.get("created_at") or utcnow(),
+    )
+    return StudentHistory(student=row, transactions=[_txn(d) for d in docs])

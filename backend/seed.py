@@ -6,6 +6,7 @@ and demo users are upserted with $setOnInsert so later runs never clobber.
 """
 
 import asyncio
+import os
 from datetime import timedelta
 
 from lib.dates import as_utc
@@ -110,11 +111,11 @@ BOOKS = [
 
 USERS = [
     {"full_name": "K. Ramesh", "student_id": "STAFF-LIB-01", "email": "librarian@rce.edu.in",
-     "department": "Central Library", "year_of_study": "Staff", "role": "admin", "password": "Librarian@123"},
+     "department": "Central Library", "year_of_study": "Staff", "role": "admin"},
     {"full_name": "Ananya Sharma", "student_id": "22RCE0512", "email": "ananya.sharma@rce.edu.in",
-     "department": "Computer Science & Engineering", "year_of_study": "3rd Year", "role": "student", "password": "Student@123"},
+     "department": "Computer Science & Engineering", "year_of_study": "3rd Year", "role": "student"},
     {"full_name": "Rohit Verma", "student_id": "21RCE0347", "email": "rohit.verma@rce.edu.in",
-     "department": "Electronics & Communication", "year_of_study": "4th Year", "role": "student", "password": "Student@123"},
+     "department": "Electronics & Communication", "year_of_study": "4th Year", "role": "student"},
 ]
 
 FEEDBACK = [
@@ -165,7 +166,15 @@ async def seed_books() -> None:
 
 
 async def seed_users() -> None:
+    seeded = 0
+    skipped_roles: set[str] = set()
     for u in USERS:
+        password = os.environ.get(
+            "SEED_LIBRARIAN_PASSWORD" if u["role"] == "admin" else "SEED_STUDENT_PASSWORD"
+        )
+        if not password:
+            skipped_roles.add(u["role"])
+            continue
         await db.users.update_one(
             {"email": u["email"]},
             {
@@ -178,13 +187,16 @@ async def seed_users() -> None:
                     "year_of_study": u["year_of_study"],
                     "role": u["role"],
                     "demo": True,  # fictional address: reminder emails go to the test inbox
-                    "password_hash": hash_password(u["password"]),
+                    "password_hash": hash_password(password),
                     "created_at": utcnow(),
                 }
             },
             upsert=True,
         )
-    print("users: demo librarian + students ensured ($setOnInsert, passwords never overwritten)")
+        seeded += 1
+    print(f"users: {seeded} demo accounts ensured ($setOnInsert, passwords never overwritten)")
+    if skipped_roles:
+        print(f"users: skipped demo account roles without configured seed passwords: {', '.join(sorted(skipped_roles))}")
 
 
 async def seed_circulation() -> None:
@@ -346,6 +358,10 @@ LEADERBOARD_STUDENTS = [
 
 async def seed_leaderboard_students() -> None:
     """Demo students across departments with RETURNED history only (inventory untouched)."""
+    password = os.environ.get("SEED_STUDENT_PASSWORD")
+    if not password:
+        print("leaderboard: skipped demo students (SEED_STUDENT_PASSWORD is not configured)")
+        return
     books = await db.books.find({}, {"_id": 0, "id": 1, "title": 1, "book_code": 1}).sort("title", 1).to_list(100)
     if not books:
         return
@@ -356,7 +372,7 @@ async def seed_leaderboard_students() -> None:
             {"email": email},
             {"$setOnInsert": {"id": new_id(), "full_name": name, "student_id": sid, "email": email, "department": dept,
                               "year_of_study": year, "role": "student", "demo": True,
-                              "password_hash": hash_password("Student@123"), "created_at": now - timedelta(days=200)}},
+                              "password_hash": hash_password(password), "created_at": now - timedelta(days=200)}},
             upsert=True,
         )
         user = await db.users.find_one({"email": email})

@@ -8,13 +8,23 @@ from fastapi import APIRouter, Depends, File, HTTPException, Query, Response, Up
 from starlette.concurrency import run_in_threadpool
 
 from lib.db import db
-from lib.security import require_admin
+from lib.security import require_librarian
 from models.models import Book, BookCreate, BookListResponse, BookUpdate, utcnow
 from storage import APP_NAME, MIME_TYPES, get_object, put_object
 
 router = APIRouter()
 
-SEARCH_FIELDS = ["title", "author", "publisher", "isbn", "description", "shelf_number", "category_name", "book_code"]
+SEARCH_FIELDS = [
+    "title",
+    "author",
+    "publisher",
+    "isbn",
+    "description",
+    "subject",
+    "shelf_number",
+    "category_name",
+    "book_code",
+]
 MAX_COVER_BYTES = 5 * 1024 * 1024
 
 
@@ -75,7 +85,7 @@ async def get_book(book_id: str):
 
 
 @router.post("/books", response_model=Book, status_code=201)
-async def create_book(body: BookCreate, admin: dict = Depends(require_admin)):
+async def create_book(body: BookCreate, admin: dict = Depends(require_librarian)):
     cat = await db.categories.find_one({"slug": body.category})
     count = await db.books.count_documents({}) + 1
     prefix = "".join(w[0] for w in (cat or {}).get("name", "GEN").upper().split() if w.isalnum()) or "GEN"
@@ -87,6 +97,7 @@ async def create_book(body: BookCreate, admin: dict = Depends(require_admin)):
             "category_name": (cat or {}).get("name", body.category.title()),
             "available_copies": body.total_copies,
             "cover_path": None,
+            "cover_lookup_status": None,
             "times_borrowed": 0,
             "created_at": utcnow(),
         }
@@ -96,20 +107,25 @@ async def create_book(body: BookCreate, admin: dict = Depends(require_admin)):
 
 
 @router.put("/books/{book_id}", response_model=Book)
-async def update_book(book_id: str, body: BookUpdate, admin: dict = Depends(require_admin)):
+async def update_book(book_id: str, body: BookUpdate, admin: dict = Depends(require_librarian)):
     book = await db.books.find_one({"id": book_id})
     if not book:
         raise HTTPException(status_code=404, detail="Book not found")
 
     data = body.model_dump(exclude_unset=True)
+    if "isbn" in data and data["isbn"] != book.get("isbn", ""):
+        if (book.get("cover_path") or "").startswith("https://covers.openlibrary.org/b/isbn/"):
+            data["cover_path"] = None
+        data["cover_lookup_status"] = None
     if "total_copies" in data and "available_copies" not in data:
-        delta = data["total_copies"] - book["total_copies"]
-        new_available = book["available_copies"] + delta
-        if new_available < 0:
+        active_loans = await db.borrow_transactions.count_documents(
+            {"book_id": book_id, "status": "active"}
+        )
+        if data["total_copies"] < active_loans:
             raise HTTPException(
                 status_code=409, detail="Total copies cannot go below the number currently on loan"
             )
-        data["available_copies"] = new_available
+        data["available_copies"] = data["total_copies"] - active_loans
     if "available_copies" in data:
         total = data.get("total_copies", book["total_copies"])
         if data["available_copies"] > total:
@@ -125,7 +141,7 @@ async def update_book(book_id: str, body: BookUpdate, admin: dict = Depends(requ
 
 
 @router.delete("/books/{book_id}")
-async def delete_book(book_id: str, admin: dict = Depends(require_admin)):
+async def delete_book(book_id: str, admin: dict = Depends(require_librarian)):
     book = await db.books.find_one({"id": book_id})
     if not book:
         raise HTTPException(status_code=404, detail="Book not found")
@@ -140,7 +156,7 @@ async def delete_book(book_id: str, admin: dict = Depends(require_admin)):
 
 
 @router.post("/books/{book_id}/cover", response_model=Book)
-async def upload_cover(book_id: str, file: UploadFile = File(...), admin: dict = Depends(require_admin)):
+async def upload_cover(book_id: str, file: UploadFile = File(...), admin: dict = Depends(require_librarian)):
     book = await db.books.find_one({"id": book_id})
     if not book:
         raise HTTPException(status_code=404, detail="Book not found")
@@ -156,7 +172,10 @@ async def upload_cover(book_id: str, file: UploadFile = File(...), admin: dict =
         await run_in_threadpool(put_object, path, data, content_type)
     except Exception:
         raise HTTPException(status_code=502, detail="Cover upload failed. Please try again shortly")
-    await db.books.update_one({"id": book_id}, {"$set": {"cover_path": path}})
+    await db.books.update_one(
+        {"id": book_id},
+        {"$set": {"cover_path": path, "cover_lookup_status": "available"}},
+    )
     doc = await db.books.find_one({"id": book_id})
     return _book(doc)
 

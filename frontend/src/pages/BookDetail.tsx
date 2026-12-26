@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
 import { PageLoader } from "@/components/common/PageLoader";
-import { useMe } from "@/lib/session";
+import { isLibrarianRole, useMe } from "@/lib/session";
 
 export default function BookDetail() {
   const { id } = useParams<{ id: string }>();
@@ -159,8 +159,8 @@ export default function BookDetail() {
 
           {/* Actions */}
           <div className="mt-8 flex flex-wrap items-center gap-3">
-            {me?.role === "admin" ? (
-              <Button render={<Link to="/admin" />} variant="outline" className="font-semibold" data-testid="book-detail-admin-link">
+            {isLibrarianRole(me?.role) ? (
+              <Button render={<Link to="/librarian" />} variant="outline" className="font-semibold" data-testid="book-detail-admin-link">
                 Manage in Librarian Console
               </Button>
             ) : me ? (

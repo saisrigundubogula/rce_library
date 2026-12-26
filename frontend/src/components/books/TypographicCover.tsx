@@ -1,5 +1,6 @@
 import { cn } from "@/lib/utils";
 import type { Book } from "@/lib/types";
+import { useEffect, useState } from "react";
 
 // Category-tinted typographic cover used whenever a book has no uploaded cover image.
 export function TypographicCover({
@@ -60,15 +61,52 @@ export const CATEGORY_COLORS: Record<string, string> = {
 };
 
 export function BookCoverImage({ book, className }: { book: Book; className?: string }) {
-  if (book.cover_path) {
+  const [failed, setFailed] = useState(false);
+  const isbn = normalizeIsbn(book.isbn);
+  const openLibraryUrl =
+    isbn && book.cover_lookup_status !== "unavailable"
+      ? `https://covers.openlibrary.org/b/isbn/${isbn}-M.jpg?default=false`
+      : null;
+  const coverUrl = book.cover_path
+    ? book.cover_path.startsWith("https://")
+      ? book.cover_path
+      : `/api/files/covers/${book.cover_path}`
+    : openLibraryUrl;
+
+  useEffect(() => {
+    setFailed(false);
+  }, [book.id, book.cover_path, isbn]);
+
+  if (coverUrl && !failed) {
     return (
       <img
-        src={`/api/files/covers/${book.cover_path}`}
+        src={coverUrl}
         alt={`Cover of ${book.title}`}
-        className={cn("aspect-[2/3] w-full rounded-md object-cover", className)}
+        className={cn("aspect-[2/3] w-full rounded-md bg-[#FBF5EC] object-contain", className)}
         loading="lazy"
+        onError={() => setFailed(true)}
       />
     );
   }
   return <TypographicCover book={book} className={className} />;
+}
+
+function normalizeIsbn(value: string): string | null {
+  const isbn = value.replace(/[-\s]/g, "").toUpperCase();
+  if (/^\d{13}$/.test(isbn)) {
+    const checksum = [...isbn.slice(0, 12)].reduce(
+      (sum, digit, index) => sum + Number(digit) * (index % 2 === 0 ? 1 : 3),
+      0,
+    );
+    return (10 - (checksum % 10)) % 10 === Number(isbn[12]) ? isbn : null;
+  }
+  if (/^\d{9}[\dX]$/.test(isbn)) {
+    const checksum = [...isbn.slice(0, 9)].reduce(
+      (sum, digit, index) => sum + Number(digit) * (10 - index),
+      0,
+    );
+    const checkDigit = (11 - (checksum % 11)) % 11;
+    return (checkDigit === 10 ? "X" : String(checkDigit)) === isbn[9] ? isbn : null;
+  }
+  return null;
 }

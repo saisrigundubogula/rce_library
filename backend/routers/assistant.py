@@ -8,11 +8,16 @@ AI key is configured the stream returns a friendly error event instead of failin
 import json
 import os
 import re
+import sys
 import uuid
 from datetime import datetime, timezone
+from pathlib import Path
 
 from fastapi import APIRouter
 from fastapi.responses import StreamingResponse
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "vendor"))
+
 from emergentintegrations.llm.chat import LlmChat, TextDelta, StreamDone, UserMessage
 
 from lib.db import db

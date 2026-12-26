@@ -49,8 +49,12 @@ def _hash(token: str) -> str:
 
 def _public_base(request: Request) -> str | None:
     configured = (os.environ.get("APP_PUBLIC_URL") or "").strip().rstrip("/")
-    if configured.startswith("https://"):
-        return configured
+    if configured:
+        parsed = urlparse(configured)
+        if parsed.scheme == "https" and parsed.netloc:
+            return configured
+        if parsed.scheme == "http" and parsed.hostname in ("localhost", "127.0.0.1"):
+            return configured
     host = (request.headers.get("x-forwarded-host") or request.headers.get("host") or "").split(",")[0].strip()
     host = host.split(":")[0].lower()
     if host and any(host.endswith(s) for s in TRUSTED_HOST_SUFFIXES):

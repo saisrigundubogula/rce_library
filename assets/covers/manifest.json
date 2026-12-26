@@ -1,0 +1,219 @@
+[
+  {
+    "book_id": "96a1525d-59b0-4f20-a7ed-046d1cdcb7e2",
+    "title": "Clean Code",
+    "isbn": "9780132350884",
+    "file": "assets/covers/040073e7-64be-4d51-aa6f-dd0f436b6e83.jpg",
+    "cover_path": "rce-digital-library/covers/040073e7-64be-4d51-aa6f-dd0f436b6e83.jpg"
+  },
+  {
+    "book_id": "1f8d3c9a-bbba-4a09-a6ac-bf463b9d7396",
+    "title": "Operating System Concepts",
+    "isbn": "9781119800361",
+    "file": "assets/covers/1422c4a2-aff3-4ef3-8321-c54e4db01469.jpg",
+    "cover_path": "rce-digital-library/covers/1422c4a2-aff3-4ef3-8321-c54e4db01469.jpg"
+  },
+  {
+    "book_id": "0b318900-09ba-4ef8-a7c2-33e7dfb32cc4",
+    "title": "Manufacturing Engineering and Technology",
+    "isbn": "9789810692816",
+    "file": "assets/covers/167de0d0-3ac2-4e96-be5a-8d5d17b67577.jpg",
+    "cover_path": "rce-digital-library/covers/167de0d0-3ac2-4e96-be5a-8d5d17b67577.jpg"
+  },
+  {
+    "book_id": "ccbc00bc-8911-4686-b969-ccdf9bad7bdc",
+    "title": "Artificial Intelligence: A Modern Approach",
+    "isbn": "9789332543510",
+    "file": "assets/covers/263708f6-2f6b-4c23-8043-15d3cd5b6cca.jpg",
+    "cover_path": "rce-digital-library/covers/263708f6-2f6b-4c23-8043-15d3cd5b6cca.jpg"
+  },
+  {
+    "book_id": "2dd74617-8961-4610-89fa-9283fe9410af",
+    "title": "Database System Concepts",
+    "isbn": "9780078022159",
+    "file": "assets/covers/346da36a-043b-458f-b79d-813b8cdcfa6d.jpg",
+    "cover_path": "rce-digital-library/covers/346da36a-043b-458f-b79d-813b8cdcfa6d.jpg"
+  },
+  {
+    "book_id": "47055daa-1d4f-4850-a320-d61c85ea5e1c",
+    "title": "Data Structures and Algorithm Analysis in C++",
+    "isbn": "9780132847377",
+    "file": "assets/covers/39947155-d2e3-4280-ad46-6f4f876dda14.jpg",
+    "cover_path": "rce-digital-library/covers/39947155-d2e3-4280-ad46-6f4f876dda14.jpg"
+  },
+  {
+    "book_id": "6ce83f72-f140-4f49-96d3-df4cd7733b79",
+    "title": "Fluid Mechanics and Hydraulic Machines",
+    "isbn": "9788131808047",
+    "file": "assets/covers/4541b9ec-5f21-467b-9878-c42ac77ec601.jpg",
+    "cover_path": "rce-digital-library/covers/4541b9ec-5f21-467b-9878-c42ac77ec601.jpg"
+  },
+  {
+    "book_id": "6829e4e3-7334-419b-bbd1-23400d1bc0e9",
+    "title": "Atomic Habits",
+    "isbn": "9781847941831",
+    "file": "assets/covers/4598ecd8-6541-495c-853f-aa9801390085.jpg",
+    "cover_path": "rce-digital-library/covers/4598ecd8-6541-495c-853f-aa9801390085.jpg"
+  },
+  {
+    "book_id": "8c90c3cf-9a0c-4df5-8cdd-0c5e683aa46b",
+    "title": "Learning Python",
+    "isbn": "9781449355739",
+    "file": "assets/covers/67a6ea47-1bc5-49f5-a609-6cbe31b7e147.jpg",
+    "cover_path": "rce-digital-library/covers/67a6ea47-1bc5-49f5-a609-6cbe31b7e147.jpg"
+  },
+  {
+    "book_id": "a82186e8-516b-4b11-bf4a-c142e4d5f1d7",
+    "title": "Engineering Thermodynamics",
+    "isbn": "9789339222012",
+    "file": "assets/covers/692b69a5-cd70-41b5-a9b8-42a8f90168f8.jpg",
+    "cover_path": "rce-digital-library/covers/692b69a5-cd70-41b5-a9b8-42a8f90168f8.jpg"
+  },
+  {
+    "book_id": "cb25fc19-d0e9-4d12-b5a3-e9e229a83871",
+    "title": "Higher Engineering Mathematics",
+    "isbn": "9788174091955",
+    "file": "assets/covers/6a919ecb-c8f7-4a43-b4ee-78623dca4afa.jpg",
+    "cover_path": "rce-digital-library/covers/6a919ecb-c8f7-4a43-b4ee-78623dca4afa.jpg"
+  },
+  {
+    "book_id": "2551b463-2672-4caa-828b-ee02c0e21578",
+    "title": "Electronic Devices and Circuit Theory",
+    "isbn": "9789332542605",
+    "file": "assets/covers/7350886c-8079-4e55-8e7c-6ae44b32689e.jpg",
+    "cover_path": "rce-digital-library/covers/7350886c-8079-4e55-8e7c-6ae44b32689e.jpg"
+  },
+  {
+    "book_id": "bb5509fa-9a2d-463d-ae36-49ca445b268a",
+    "title": "Wings of Fire",
+    "isbn": "9788173711465",
+    "file": "assets/covers/7678664f-8f44-442c-b440-3670a80b3b46.jpg",
+    "cover_path": "rce-digital-library/covers/7678664f-8f44-442c-b440-3670a80b3b46.jpg"
+  },
+  {
+    "book_id": "5ae19f8a-0e5e-4bc6-8d31-58f63dd1ca52",
+    "title": "Sapiens: A Brief History of Humankind",
+    "isbn": "9780099590088",
+    "file": "assets/covers/79bf65a8-6186-4623-9278-51ef0441cfb7.jpg",
+    "cover_path": "rce-digital-library/covers/79bf65a8-6186-4623-9278-51ef0441cfb7.jpg"
+  },
+  {
+    "book_id": "9f47493b-d066-4cb2-ab23-4cc722ee39b8",
+    "title": "Control Systems Engineering",
+    "isbn": "9781119474227",
+    "file": "assets/covers/7cf20404-f88d-473f-b2a3-843163134bbd.jpg",
+    "cover_path": "rce-digital-library/covers/7cf20404-f88d-473f-b2a3-843163134bbd.jpg"
+  },
+  {
+    "book_id": "4bdfd747-9059-4185-9b15-83cf1f82bbd6",
+    "title": "Introduction to Algorithms",
+    "isbn": "9780262046305",
+    "file": "assets/covers/a96804b3-5eeb-47d4-9d0a-1c8c10f87ded.jpg",
+    "cover_path": "rce-digital-library/covers/a96804b3-5eeb-47d4-9d0a-1c8c10f87ded.jpg"
+  },
+  {
+    "book_id": "1025f3bb-8e29-4272-8147-61f7e35e01d4",
+    "title": "Microelectronic Circuits: Theory and Applications",
+    "isbn": "9780190853464",
+    "file": "assets/covers/ad3b0907-ac09-4ff9-8e61-b0bb199172b3.jpg",
+    "cover_path": "rce-digital-library/covers/ad3b0907-ac09-4ff9-8e61-b0bb199172b3.jpg"
+  },
+  {
+    "book_id": "ceab9e61-c1fd-4928-95f4-3bcae569a236",
+    "title": "Linear Algebra and Its Applications",
+    "isbn": "9780030105678",
+    "file": "assets/covers/b26978e7-6d04-473b-8e68-8d08008697c1.jpg",
+    "cover_path": "rce-digital-library/covers/b26978e7-6d04-473b-8e68-8d08008697c1.jpg"
+  },
+  {
+    "book_id": "fd411630-997b-48d7-b64b-af9d78c86514",
+    "title": "Machine Learning",
+    "isbn": "9780070428072",
+    "file": "assets/covers/b64d7384-10e3-45bd-8e6c-24ad2a817b98.jpg",
+    "cover_path": "rce-digital-library/covers/b64d7384-10e3-45bd-8e6c-24ad2a817b98.jpg"
+  },
+  {
+    "book_id": "aceb5723-624b-4222-b143-66344e869948",
+    "title": "How to Win Friends and Influence People",
+    "isbn": "9780091906818",
+    "file": "assets/covers/b7508534-429e-42ab-bee7-3af4be32f0cf.jpg",
+    "cover_path": "rce-digital-library/covers/b7508534-429e-42ab-bee7-3af4be32f0cf.jpg"
+  },
+  {
+    "book_id": "6b89fbe0-b495-41a6-a5ef-519d31a4ef33",
+    "title": "Signals and Systems",
+    "isbn": "9788132340010",
+    "file": "assets/covers/b918aae0-6116-410b-a4c3-78261301b212.jpg",
+    "cover_path": "rce-digital-library/covers/b918aae0-6116-410b-a4c3-78261301b212.jpg"
+  },
+  {
+    "book_id": "4ebf90c3-8b76-4844-9093-3f108028dad5",
+    "title": "Surveying and Levelling",
+    "isbn": "9789339219593",
+    "file": "assets/covers/c68717fe-8994-4320-b013-1a12f1461e67.jpg",
+    "cover_path": "rce-digital-library/covers/c68717fe-8994-4320-b013-1a12f1461e67.jpg"
+  },
+  {
+    "book_id": "61a24fdd-75bf-4438-b27c-5a625cb1c750",
+    "title": "Discrete Mathematics and Its Applications",
+    "isbn": "9781259676512",
+    "file": "assets/covers/cb00e0a3-d319-47cf-a01e-c9ff908fa5f7.jpg",
+    "cover_path": "rce-digital-library/covers/cb00e0a3-d319-47cf-a01e-c9ff908fa5f7.jpg"
+  },
+  {
+    "book_id": "bf7cd5e0-9230-44be-bc84-53fa24e18d65",
+    "title": "Heat and Mass Transfer",
+    "isbn": "9789339223019",
+    "file": "assets/covers/d64bd297-33c7-40a1-b22e-58b5eb0ef737.jpg",
+    "cover_path": "rce-digital-library/covers/d64bd297-33c7-40a1-b22e-58b5eb0ef737.jpg"
+  },
+  {
+    "book_id": "c745a70b-ec83-44c1-8437-6998a2aed0b8",
+    "title": "CMOS VLSI Design: A Circuits and Systems Perspective",
+    "isbn": "9780321547996",
+    "file": "assets/covers/d6c90290-8c6b-4b95-89d3-9b3768df7a1e.jpg",
+    "cover_path": "rce-digital-library/covers/d6c90290-8c6b-4b95-89d3-9b3768df7a1e.jpg"
+  },
+  {
+    "book_id": "39b600fd-f539-451a-a484-cf1271ecfebc",
+    "title": "Strength of Materials",
+    "isbn": "9788131809587",
+    "file": "assets/covers/d9e057c4-ae48-4a17-a3d3-a7e9d805d59b.jpg",
+    "cover_path": "rce-digital-library/covers/d9e057c4-ae48-4a17-a3d3-a7e9d805d59b.jpg"
+  },
+  {
+    "book_id": "593306b2-51a5-4164-ab18-57f5216b99b4",
+    "title": "Advanced Engineering Mathematics",
+    "isbn": "9780470458365",
+    "file": "assets/covers/e57fae84-fd69-4a8e-ba5a-0e1c47f61a1a.jpg",
+    "cover_path": "rce-digital-library/covers/e57fae84-fd69-4a8e-ba5a-0e1c47f61a1a.jpg"
+  },
+  {
+    "book_id": "d4564e12-3acd-45d6-b0de-3c04d948c056",
+    "title": "The C Programming Language",
+    "isbn": "9780131103627",
+    "file": "assets/covers/e758377c-ff0e-4e02-8913-62268f7a1f3d.jpg",
+    "cover_path": "rce-digital-library/covers/e758377c-ff0e-4e02-8913-62268f7a1f3d.jpg"
+  },
+  {
+    "book_id": "6e05df96-b030-4bfa-9de0-a01fa1af8db3",
+    "title": "Probability and Statistics for Engineers and Scientists",
+    "isbn": "9789332519010",
+    "file": "assets/covers/f0fcc7df-6975-4aa5-abc6-beebb40dbc0b.jpg",
+    "cover_path": "rce-digital-library/covers/f0fcc7df-6975-4aa5-abc6-beebb40dbc0b.jpg"
+  },
+  {
+    "book_id": "0b820394-77ab-449b-9de6-875d1e40bc0d",
+    "title": "Digital Signal Processing",
+    "isbn": "9780131873742",
+    "file": "assets/covers/fc4832dc-2acb-4537-9a0e-caf53f321467.jpg",
+    "cover_path": "rce-digital-library/covers/fc4832dc-2acb-4537-9a0e-caf53f321467.jpg"
+  },
+  {
+    "book_id": "34ea36a4-7c05-4ec2-a9c2-a9845e3ebc62",
+    "title": "Structural Analysis",
+    "isbn": "9789353492855",
+    "file": "assets/covers/ff60ecba-5573-48dd-bc96-8a9f374e0fab.jpg",
+    "cover_path": "rce-digital-library/covers/ff60ecba-5573-48dd-bc96-8a9f374e0fab.jpg"
+  }
+]

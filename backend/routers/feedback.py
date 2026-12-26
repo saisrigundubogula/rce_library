@@ -3,7 +3,7 @@
 from fastapi import APIRouter, Depends, HTTPException, Query
 
 from lib.db import db
-from lib.security import current_user, require_admin
+from lib.security import current_user, require_librarian
 from models.models import Feedback, FeedbackCreate, FeedbackList, new_id
 
 router = APIRouter()
@@ -29,7 +29,7 @@ async def submit_feedback(body: FeedbackCreate, user: dict | None = Depends(curr
 
 
 @router.get("/feedback", response_model=FeedbackList)
-async def list_feedback(limit: int = Query(default=50, ge=1, le=200), admin: dict = Depends(require_admin)):
+async def list_feedback(limit: int = Query(default=50, ge=1, le=200), admin: dict = Depends(require_librarian)):
     docs = await db.feedback.find().sort("created_at", -1).to_list(limit)
     agg = await db.feedback.aggregate([{"$group": {"_id": None, "avg": {"$avg": "$rating"}, "n": {"$sum": 1}}}]).to_list(1)
     items = [Feedback(**{k: v for k, v in d.items() if k != "_id"}) for d in docs]

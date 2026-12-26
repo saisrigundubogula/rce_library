@@ -1,12 +1,13 @@
-"""Fetch real book covers (Open Library, by ISBN, then by title+author) into object storage.
+"""Resolve edition-specific Open Library covers for catalogue books.
 
 Run: cd /app/backend && python fetch_covers.py [--force]
 Idempotent: books that already have a cover_path are skipped unless --force.
-Covers are stored in the app's own object storage and served via /api/files/covers/...
-so the site never hotlinks a third party.
+When object storage is configured, covers are copied there. In local development,
+verified ISBN URLs are saved directly so cover references survive deployment.
 """
 
 import asyncio
+import os
 import sys
 import uuid
 
@@ -20,71 +21,100 @@ MIN_BYTES = 4000  # Open Library placeholders / blanks are tiny
 
 
 def _download(url: str) -> bytes | None:
-    try:
-        r = requests.get(url, headers=UA, timeout=25, allow_redirects=True)
-    except requests.RequestException:
+    r = requests.get(url, headers=UA, timeout=25, allow_redirects=True)
+    if r.status_code == 404:
         return None
-    if r.status_code != 200 or "image" not in r.headers.get("Content-Type", ""):
+    r.raise_for_status()
+    if "image" not in r.headers.get("Content-Type", ""):
         return None
     return r.content if len(r.content) >= MIN_BYTES else None
 
 
-def _by_isbn(isbn: str) -> bytes | None:
-    if not isbn:
-        return None
-    return _download(f"https://covers.openlibrary.org/b/isbn/{isbn}-L.jpg?default=false")
-
-
-def _by_search(title: str, author: str) -> bytes | None:
-    first_author = author.split("&")[0].split(",")[0].strip()
-    last_name = first_author.replace("Dr.", "").split()[-1] if first_author else ""
-    attempts = [
-        {"title": title, "author": first_author},
-        {"q": f"{title} {last_name}"},  # free-text search catches Indian editions the fielded one misses
-    ]
-    docs: list[dict] = []
-    for params in attempts:
-        try:
-            r = requests.get(
-                "https://openlibrary.org/search.json",
-                params={**params, "limit": 5, "fields": "cover_i,title"},
-                headers=UA,
-                timeout=25,
-            )
-            docs = r.json().get("docs", []) if r.status_code == 200 else []
-        except (requests.RequestException, ValueError):
-            docs = []
-        for d in docs:
-            if d.get("cover_i"):
-                data = _download(f"https://covers.openlibrary.org/b/id/{d['cover_i']}-L.jpg?default=false")
-                if data:
-                    return data
+def _normalize_isbn(value: str) -> str | None:
+    isbn = value.replace("-", "").replace(" ", "").upper()
+    if len(isbn) == 13 and isbn.isdigit():
+        checksum = sum(int(digit) * (1 if index % 2 == 0 else 3) for index, digit in enumerate(isbn[:12]))
+        return isbn if (10 - checksum % 10) % 10 == int(isbn[-1]) else None
+    if len(isbn) == 10 and isbn[:9].isdigit() and (isbn[-1].isdigit() or isbn[-1] == "X"):
+        checksum = sum(int(digit) * (10 - index) for index, digit in enumerate(isbn[:9]))
+        check_digit = (11 - checksum % 11) % 11
+        expected = "X" if check_digit == 10 else str(check_digit)
+        return isbn if expected == isbn[-1] else None
     return None
 
 
-
+def _cover_url(isbn: str) -> str | None:
+    normalized = _normalize_isbn(isbn)
+    if not normalized:
+        return None
+    url = f"https://covers.openlibrary.org/b/isbn/{normalized}-M.jpg?default=false"
+    with requests.get(url, headers=UA, timeout=25, stream=True) as response:
+        if response.status_code == 404:
+            return None
+        response.raise_for_status()
+        if response.headers.get("Content-Type", "").startswith("image/"):
+            return url
+    return None
 
 async def main(force: bool) -> None:
-    query = {} if force else {"$or": [{"cover_path": None}, {"cover_path": {"$exists": False}}]}
+    await db.books.update_many(
+        {
+            "cover_path": {"$regex": "^https://covers\\.openlibrary\\.org/b/isbn/"},
+            "cover_lookup_status": {"$ne": "available"},
+        },
+        {"$set": {"cover_lookup_status": "available"}},
+    )
+    query = {} if force else {
+        "$and": [
+            {"$or": [{"cover_path": None}, {"cover_path": {"$exists": False}}]},
+            {"cover_lookup_status": {"$ne": "unavailable"}},
+        ]
+    }
     books = await db.books.find(query, {"_id": 0, "id": 1, "title": 1, "author": 1, "isbn": 1}).to_list(500)
     print(f"{len(books)} books to process")
     found = missed = 0
+    use_object_storage = bool(os.environ.get("EMERGENT_STORAGE_KEY"))
     for b in books:
-        data = await asyncio.to_thread(_by_isbn, b.get("isbn", ""))
-        source = "isbn"
-        if not data:
-            data = await asyncio.to_thread(_by_search, b["title"], b["author"])
-            source = "search"
-        if not data:
-            missed += 1
-            print(f"  MISS   {b['title']}")
-            continue
-        path = f"{APP_NAME}/covers/{uuid.uuid4()}.jpg"
-        await asyncio.to_thread(put_object, path, data, "image/jpeg")
-        await db.books.update_one({"id": b["id"]}, {"$set": {"cover_path": path}})
+        isbn = b.get("isbn", "")
+        if use_object_storage:
+            normalized = _normalize_isbn(isbn)
+            data = await asyncio.to_thread(
+                _download,
+                f"https://covers.openlibrary.org/b/isbn/{normalized}-M.jpg?default=false",
+            ) if normalized else None
+            if not data:
+                missed += 1
+                print(f"  MISS   {b['title']} ({isbn or 'no ISBN'})")
+                await db.books.update_one(
+                    {"id": b["id"]},
+                    {"$set": {"cover_lookup_status": "unavailable"}},
+                )
+                await asyncio.sleep(3.1)
+                continue
+            path = f"{APP_NAME}/covers/{uuid.uuid4()}.jpg"
+            await asyncio.to_thread(put_object, path, data, "image/jpeg")
+            source = "stored"
+        else:
+            path = await asyncio.to_thread(_cover_url, isbn)
+            if not path:
+                missed += 1
+                print(f"  MISS   {b['title']} ({isbn or 'no ISBN'})")
+                await db.books.update_one(
+                    {"id": b["id"]},
+                    {"$set": {"cover_lookup_status": "unavailable"}},
+                )
+                await asyncio.sleep(3.1)
+                continue
+            source = "ISBN URL"
+
+        await db.books.update_one(
+            {"id": b["id"]},
+            {"$set": {"cover_path": path, "cover_lookup_status": "available"}},
+        )
         found += 1
-        print(f"  OK     [{source:6}] {b['title']} ({len(data) // 1024} KB)")
-    print(f"done: {found} covers stored, {missed} without a published cover (typographic cover kept)")
+        print(f"  OK     [{source:8}] {b['title']}")
+        await asyncio.sleep(3.1)
+    print(f"done: {found} covers referenced, {missed} without an exact-ISBN cover (typographic cover kept)")
 
 
 if __name__ == "__main__":
