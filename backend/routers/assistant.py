@@ -1,3 +1,4 @@
+
 """RCE Knowledge Assistant — server-side, catalogue-grounded, streaming SSE.
 
 The model never answers from thin air: before every turn the backend queries the
@@ -6,6 +7,9 @@ AI key is configured the stream returns a friendly error event instead of failin
 """
 
 import json
+import logging
+
+logger = logging.getLogger(__name__)
 import os
 import re
 import sys
@@ -153,6 +157,7 @@ async def assistant_chat(body: ChatRequest):
             full = "".join(reply)
             yield f"data: {json.dumps({'done': True, 'session_id': session_id})}\n\n"
         except Exception as exc:  # never end the stream silently
+            logger.exception("Gemini chatbot request failed")
             msg = str(exc)
             if "budget" in msg.lower() or "402" in msg:
                 msg = "The AI assistant is out of credits for now. Please top up the key and try again."
