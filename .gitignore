@@ -101,3 +101,6 @@ android-sdk/
 # Local database records - never publish
 database/*.json
 backend/.venv/bin/mongod
+
+# Local environment backup
+backend/.env copy.txt
