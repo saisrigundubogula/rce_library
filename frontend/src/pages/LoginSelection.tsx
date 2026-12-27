@@ -7,7 +7,7 @@ import { apiErrorMessage } from "@/lib/api";
 import { login, type LoginPortal } from "@/lib/session";
 import { Button } from "@/components/ui/button";
 
-const DEMO_STUDENT_EMAIL = "saisrigundubogula@gmail.com";
+const DEMO_STUDENT_EMAIL = "ananya.sharma@rce.edu.in";
 
 const PORTALS = [
   {
