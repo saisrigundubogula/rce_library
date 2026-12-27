@@ -33,9 +33,8 @@ router = APIRouter()
 def _now_iso() -> datetime:
     return datetime.now(timezone.utc)
 
-MODEL_PROVIDER = "gemini"
-MODEL_NAME = "gemini-3.8-flash"
-
+MODEL_PROVIDER = "groq"
+MODEL_NAME = "openai/gpt-oss-120b"
 SYSTEM_PROMPT = """You are the RCE Knowledge Assistant for the Ramachandra College of Engineering Digital Library (Eluru, Andhra Pradesh, India). You help students discover books, locate them on the shelves, check live availability and understand library procedures.
 
 STRICT GROUNDING RULES:
@@ -138,38 +137,44 @@ async def assistant_chat(body: ChatRequest):
     )
 
     # The user's own Gemini key wins when present; otherwise the platform universal key.
-    api_key = os.environ.get("GEMINI_API_KEY") or os.environ.get("EMERGENT_LLM_KEY") or ""
+
+    # Groq API configuration
+    api_key = os.environ.get("GROQ_API_KEY") or ""
 
     async def events():
         if not api_key:
-            yield 'data: {"error": "The AI assistant is not configured yet. Add a GEMINI_API_KEY to enable it."}\n\n'
+            yield 'data: {"error": "The AI assistant is not configured yet. Add a GROQ_API_KEY to enable it."}\n\n'
             yield f'data: {{"done": true, "session_id": "{session_id}"}}\n\n'
             return
+
         try:
             chat = _llm(api_key, history)
             reply: list[str] = []
+
             async for ev in chat.stream_message(UserMessage(text=augmented)):
                 if isinstance(ev, TextDelta):
                     reply.append(ev.content)
                     yield f"data: {json.dumps({'delta': ev.content})}\n\n"
                 elif isinstance(ev, StreamDone):
                     break
+
             full = "".join(reply)
+
+            await db.chatbot_conversations.insert_one(
+                {
+                    "session_id": session_id,
+                    "role": "assistant",
+                    "content": full,
+                    "created_at": _now_iso(),
+                }
+            )
+
             yield f"data: {json.dumps({'done': True, 'session_id': session_id})}\n\n"
-        except Exception as exc:  # never end the stream silently
-            logger.exception("Gemini chatbot request failed")
-            msg = str(exc)
-            if "budget" in msg.lower() or "402" in msg:
-                msg = "The AI assistant is out of credits for now. Please top up the key and try again."
-            elif "not allowed" in msg.lower() or "not found" in msg.lower():
-                msg = "The AI model is unavailable right now. Please try again later."
-            else:
-                msg = "The assistant could not reply just now. Please try again in a moment."
+
+        except Exception:
+            logger.exception("Groq chatbot request failed")
+            msg = "The assistant could not reply just now. Please try again in a moment."
             yield f"data: {json.dumps({'error': msg})}\n\n"
-            return
-        await db.chatbot_conversations.insert_one(
-            {"session_id": session_id, "role": "assistant", "content": full, "created_at": _now_iso()}
-        )
 
     return StreamingResponse(
         events(),
