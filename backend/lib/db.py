@@ -1,5 +1,6 @@
 """Shared Mongo handle — import `client`/`db` from here (server.py, routers, seed.py)."""
 
+import certifi
 import logging
 import os
 from pathlib import Path
@@ -11,7 +12,10 @@ from pymongo import ASCENDING, DESCENDING, IndexModel
 load_dotenv(Path(__file__).parent.parent / ".env")
 
 mongo_url = os.environ["MONGO_URL"]
-client = AsyncIOMotorClient(mongo_url)
+client = AsyncIOMotorClient(
+    mongo_url,
+    tlsCAFile=certifi.where()
+)
 db = client[os.environ["DB_NAME"]]
 
 logger = logging.getLogger(__name__)
