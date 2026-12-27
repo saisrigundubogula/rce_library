@@ -1,6 +1,7 @@
 import asyncio
 from contextlib import asynccontextmanager, suppress
 from fastapi import FastAPI, APIRouter
+from fastapi.responses import FileResponse
 from dotenv import load_dotenv
 from starlette.middleware.cors import CORSMiddleware
 import os
@@ -78,6 +79,24 @@ api_router.include_router(password_reset.router)
 
 # Include the router in the main app
 app.include_router(api_router)
+# Serve the React frontend built by Vite
+FRONTEND_DIST = ROOT_DIR.parent / "frontend" / "dist"
+
+
+@app.get("/", include_in_schema=False)
+async def serve_frontend():
+    return FileResponse(FRONTEND_DIST / "index.html")
+
+
+@app.get("/{full_path:path}", include_in_schema=False)
+async def serve_frontend_routes(full_path: str):
+    frontend_root = FRONTEND_DIST.resolve()
+    requested_file = (FRONTEND_DIST / full_path).resolve()
+
+    if requested_file.is_relative_to(frontend_root) and requested_file.is_file():
+        return FileResponse(requested_file)
+
+    return FileResponse(FRONTEND_DIST / "index.html")
 
 app.add_middleware(
     CORSMiddleware,
