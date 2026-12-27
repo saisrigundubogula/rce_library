@@ -3,6 +3,7 @@
 
 import logging
 import os
+import certifi
 from pathlib import Path
 
 from dotenv import load_dotenv
@@ -12,7 +13,10 @@ from pymongo import ASCENDING, DESCENDING, IndexModel
 load_dotenv(Path(__file__).parent.parent / ".env")
 
 mongo_url = os.environ["MONGO_URL"]
-client = AsyncIOMotorClient(mongo_url)
+client = AsyncIOMotorClient(
+    mongo_url,
+    tlsCAFile=certifi.where()
+)
 db = client[os.environ["DB_NAME"]]
 
 logger = logging.getLogger(__name__)

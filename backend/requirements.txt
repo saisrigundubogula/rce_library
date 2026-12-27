@@ -35,3 +35,4 @@ openai==1.99.9
 google-genai>=1.0.0
 google-generativeai>=0.3.0
 stripe>=13.0.0,<15.0.0
+certifi
